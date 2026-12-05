@@ -2,6 +2,8 @@ import React, { useState, useEffect } from "react";
 import { FaArrowLeft, FaCheckCircle, FaExclamationTriangle, FaChartBar, FaClipboardList, FaSync, FaTimes } from "react-icons/fa";
 import { useApi } from "../../../context/ApiContext";
 
+const PASS_MARK_PERCENT = 65;
+
 const translateReviewQuestion = (q) => {
   const isMcq = q.type === "mcq" || !q.type;
   
@@ -46,7 +48,11 @@ export default function PreviousTestResult({ test, previousTestResult, navigate,
 
   const result = previousTestResult.test_result;
   const percentage = result.total_score > 0 ? (parseFloat(result.score) / parseFloat(result.total_score)) * 100 : 0;
-  const passed = result.passed === 1;
+  // Backend may send passed as 1 / "1" / true / "true"; also honour the platform pass mark
+  // (same 65% threshold used in TestResults) so a passing score is never shown as "Failed".
+  const passMark = Number(test?.passing_percentage ?? test?.pass_percentage) || PASS_MARK_PERCENT;
+  const apiPassed = [1, "1", true, "true"].includes(result.passed);
+  const passed = apiPassed || percentage >= passMark;
 
   useEffect(() => {
     let isMounted = true;
