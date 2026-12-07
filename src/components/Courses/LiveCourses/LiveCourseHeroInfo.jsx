@@ -199,14 +199,14 @@ export default function LiveCourseHeroInfo({
             onClick={() => (navigate ? navigate(`/live-courses/${id}/subscribe`) : (window.location.href = `/live-courses/${id}/subscribe`))}
             className="px-4 py-2 text-sm text-white transition rounded-lg shadow-md bg-primary hover:bg-secondary sm:px-6 sm:py-3"
           >
-            {t("courses.subscribeNow", "Subscribe Now")}
+            {t("courses.subscribeNow", "Buy Now")}
           </button>
         )}
         <button
           onClick={() => (navigate ? navigate(`/live-courses/${id}/lessons`) : (window.location.href = `/live-courses/${id}/lessons`))}
           className="px-4 py-2 text-sm transition border rounded-lg border-primary text-primary hover:bg-primary hover:text-white sm:px-6 sm:py-3"
         >
-          {t("courses.viewLessons", "View Lessons")}
+          {t("courses.previewCourse", "2 free classes")}
         </button>
       </div>
     </div>

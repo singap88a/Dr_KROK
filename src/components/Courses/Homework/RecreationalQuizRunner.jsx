@@ -757,7 +757,7 @@ export default function RecreationalQuizRunner({
               onClick={onSubscribeClick}
               className="px-5 py-2.5 rounded-xl bg-primary text-white font-bold text-sm hover:bg-secondary transition-colors shadow-sm cursor-pointer"
             >
-              {t("courses.subscribeNow", "Subscribe Now")}
+              {t("courses.subscribeNow", "Buy Now")}
             </button>
           )}
           <button

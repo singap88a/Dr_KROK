@@ -190,6 +190,31 @@ export function createCoursesService(request) {
   };
 
   /**
+   * Lightweight course info for the checkout/subscription page.
+   * Uses the new `/outline` endpoint (~100 KB, ~2 s) instead of the legacy
+   * `video_course/{id}` / `live_course/{id}` (multi-MB, 30–60 s). The outline already
+   * carries price, discount, installment, deposit, instructor and enrollment_status.
+   * Falls back to the legacy endpoint only if the outline fails.
+   */
+  const getCourseCheckoutInfo = async (id, type = "video", auth = false) => {
+    if (!id) throw new Error("Course id is required");
+    const base = type === "live" ? "live_course" : "video_course";
+    try {
+      const response = await request(`${base}/${id}/outline`, { auth, useCache: true });
+      const data = response?.data || response;
+      if (data && (data.id || data.title)) {
+        // Checkout never renders the lesson tree — drop it to keep state small.
+        // eslint-disable-next-line no-unused-vars
+        const { sections, final_tests, ...info } = data;
+        return info;
+      }
+    } catch (err) {
+      console.warn(`Outline fetch failed for ${base}/${id}, falling back to legacy endpoint`, err);
+    }
+    return type === "live" ? getLiveCourseById(id, auth) : getVideoCourseById(id, auth);
+  };
+
+  /**
    * Video Course Outline (Lazy loading lightweight tree)
    * GET /api/video_course/{id}/outline
    */
@@ -648,6 +673,7 @@ export function createCoursesService(request) {
     getLiveCourseById,
     getCourseRatings,
     getVideoCourseOutline,
+    getCourseCheckoutInfo,
     getVideoCourseLessonsByIds,
     getLiveCourseOutline,
     getLiveCourseLessonsByIds,

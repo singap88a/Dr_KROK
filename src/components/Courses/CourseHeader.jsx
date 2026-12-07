@@ -172,7 +172,7 @@ const CourseHeader = ({
               onClick={onPurchaseClick}
               className="px-6 py-3 font-semibold text-white transition-all rounded-lg bg-gradient-to-r bg-primary to-secondary hover:shadow-lg hover:scale-105"
             >
-              {t("courses.enrollNow", "Enroll Now")}
+              {t("courses.enrollNow", "Buy Now")}
             </button>
           )}
         </div>

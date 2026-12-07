@@ -389,7 +389,7 @@ export default function CourseSubscriptionSummary({
                 <FaShoppingCart />
                 {paymentPlan === "installment"
                   ? `${t("installments.payFirstInstallment", "Pay 1st Installment")}: ₴${downPayment.toFixed(2)}`
-                  : t("courses.subscribeNow", "Subscribe Now")}
+                  : t("courses.subscribeNow", "Buy Now")}
               </div>
             )}
           </button>

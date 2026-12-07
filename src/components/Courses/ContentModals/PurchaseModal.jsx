@@ -31,7 +31,7 @@ const PurchaseModal = ({ show, onClose, courseId, isLive = false }) => {
               className="flex items-center justify-center w-full gap-2 px-6 py-3 font-medium text-white transition-colors rounded-lg bg-primary hover:bg-secondary"
             >
               <FaShoppingCart />
-              {t("courses.purchaseNow", "Purchase Now")}
+              {t("courses.purchaseNow", "Buy Now")}
             </Link>
             <button
               onClick={onClose}

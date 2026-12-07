@@ -346,7 +346,7 @@ export default function LessonHomeworkSection({
                   onClick={() => setShowPurchaseModal(true)}
                   className="px-4 py-2 rounded-xl bg-violet-500/15 hover:bg-violet-600 text-violet-700 dark:text-violet-300 hover:text-white text-xs font-bold transition-colors shrink-0 cursor-pointer"
                 >
-                  {t("courses.subscribeNow", "Subscribe Now")}
+                  {t("courses.subscribeNow", "Buy Now")}
                 </button>
               )}
             </div>

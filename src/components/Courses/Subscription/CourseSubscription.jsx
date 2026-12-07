@@ -53,7 +53,7 @@ export default function CourseSubscription() {
   const navigate = useNavigate();
   const location = useLocation();
   const { t } = useTranslation();
-  const { getVideoCourseById, getLiveCourseById, getCenterCourseById, getCourseAccess, subscribeToCourse, subscribeToLiveCourse, subscribeToCenterCourse, request, getAuthToken } = useApi();
+  const { getCourseCheckoutInfo, getLiveCourseById, getCenterCourseById, getCourseAccess, subscribeToCourse, subscribeToLiveCourse, subscribeToCenterCourse, request, getAuthToken } = useApi();
   const { isLoggedIn, userData } = useUser();
   const { addToCart, cartItems, removeFromCart } = useCart();
 
@@ -131,23 +131,28 @@ export default function CourseSubscription() {
         setLoading(true);
         setError("");
 
-        // Load course details
-        const courseData = await (isCenterCourse ? getCenterCourseById(id) : isLiveCourse ? getLiveCourseById(id) : getVideoCourseById(id));
+        // Course info (lightweight /outline endpoint) and access check run in parallel
+        const coursePromise = isCenterCourse
+          ? getCenterCourseById(id)
+          : getCourseCheckoutInfo(id, isLiveCourse ? "live" : "video", isLoggedIn);
+        const accessPromise = isLoggedIn
+          ? getCourseAccess(id, isCenterCourse ? 'center_course' : isLiveCourse ? 'live_course' : 'video_course')
+              .then((access) => ({ ok: true, access }))
+              .catch(() => ({ ok: false, access: false }))
+          : Promise.resolve({ ok: true, access: false });
+
+        const [courseData, accessResult] = await Promise.all([coursePromise, accessPromise]);
         if (!mounted) return;
         setCourse(courseData);
 
-        // Check access if logged in
-        if (isLoggedIn) {
-          try {
-            const access = await getCourseAccess(id, isCenterCourse ? 'center_course' : isLiveCourse ? 'live_course' : 'video_course');
-            setHasAccess(access);
-          } catch {
-            // If access check fails, assume no access for paid content
-            setHasAccess(courseData.price === 0 || courseData.price === "0");
-          }
-        } else {
+        if (!isLoggedIn) {
           // Not logged in, only free content accessible
           setHasAccess(false);
+        } else if (accessResult.ok) {
+          setHasAccess(accessResult.access || courseData?.enrollment_status?.is_enrolled === true);
+        } else {
+          // If access check fails, assume no access for paid content
+          setHasAccess(courseData.price === 0 || courseData.price === "0");
         }
       } catch (err) {
         if (!mounted) return;
@@ -162,7 +167,25 @@ export default function CourseSubscription() {
     return () => {
       mounted = false;
     };
-  }, [id, isLiveCourse, isCenterCourse, getVideoCourseById, getLiveCourseById, getCenterCourseById, getCourseAccess, isLoggedIn]);
+  }, [id, isLiveCourse, isCenterCourse, getCourseCheckoutInfo, getCenterCourseById, getCourseAccess, isLoggedIn]);
+
+  // The live-course outline doesn't include the instructor. Only the points check needs it,
+  // so fetch it in the background (never blocks the page) and only for points-eligible users.
+  const needsInstructor = isPointsEligible && isLiveCourse && course && !course.instructor;
+  useEffect(() => {
+    if (!needsInstructor) return;
+    let mounted = true;
+    getLiveCourseById(id)
+      .then((full) => {
+        if (mounted && full?.instructor) {
+          setCourse((prev) => (prev ? { ...prev, instructor: full.instructor } : prev));
+        }
+      })
+      .catch(() => {});
+    return () => {
+      mounted = false;
+    };
+  }, [needsInstructor, id, getLiveCourseById]);
 
   // Fetch purchase policy when modal is opened
   useEffect(() => {

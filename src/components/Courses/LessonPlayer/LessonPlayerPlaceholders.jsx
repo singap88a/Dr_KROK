@@ -20,7 +20,7 @@ export function LessonPlayerLockedState({ setShowPurchaseModal }) {
         onClick={() => setShowPurchaseModal(true)}
         className="px-6 py-2 mt-4 text-white rounded-lg bg-primary hover:bg-secondary"
       >
-        {t("courses.enrollNow", "Enroll Now")}
+        {t("courses.enrollNow", "Buy Now")}
       </button>
     </div>
   );

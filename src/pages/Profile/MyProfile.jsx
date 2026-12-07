@@ -153,9 +153,15 @@ export default function MyProfile({
   const fetchCollegeYears = async () => {
     try {
       const res = await request("college-years", { method: "GET" });
-      if (res?.data) {
-        setCollegeYears(res.data.data || res.data || []);
-      }
+      // Backend returns a bare array ([{id, name}, ...]); also accept {data: [...]} / {data: {data: [...]}}
+      const list = Array.isArray(res)
+        ? res
+        : Array.isArray(res?.data)
+          ? res.data
+          : Array.isArray(res?.data?.data)
+            ? res.data.data
+            : [];
+      setCollegeYears(list);
     } catch (err) {
       console.warn("Failed to fetch college years:", err);
     }
