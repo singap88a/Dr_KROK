@@ -144,7 +144,7 @@ export default function CoursesPreview({ courses }) {
           style={{ paddingBottom: "40px" }}
         >
           {list.map((course) => {
-            const hasDiscount = course.discount && course.discount > 0;
+            const hasDiscount = Number(course.discount) > 0;
             const finalPrice = hasDiscount
               ? (course.price - (course.price * course.discount / 100)).toFixed(2)
               : course.price.toFixed(2);
@@ -186,7 +186,7 @@ export default function CoursesPreview({ courses }) {
                         </span>
                       )}
                       
-                      {course.is_bestseller && (
+                      {!!course.is_bestseller && (
                         <span className="absolute flex items-center gap-1 px-2 py-1 text-xs font-bold text-white bg-yellow-500 rounded shadow bottom-3 right-3">
                           <FiStar className="text-xs" /> {t("courses.bestseller", "Bestseller")}
                         </span>

@@ -124,7 +124,7 @@ function CenterCourseCard({ course }) {
             onError={(e) => { e.target.src = "/logo.png"; }}
           />
         </Link>
-        {course.is_bestseller && (
+        {!!course.is_bestseller && (
           <span className="absolute top-3 left-3 z-10 flex items-center gap-1 text-[11px] font-bold text-amber-800 bg-amber-100 px-2 py-1 rounded-md shadow-sm">
             <FaStar size={10} /> Bestseller
           </span>

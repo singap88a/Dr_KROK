@@ -36,9 +36,11 @@ const SectionItem = ({
   const { t } = useTranslation();
 
   // Click handler for opening section content in main area
+  // Clicking the section name also toggles its lessons list (same as the arrow)
   const handleContentClick = (e) => {
     e.stopPropagation();
     onSectionClick(section);
+    onToggleSection(section.id);
   };
 
   // Click handler for toggling accordion in sidebar

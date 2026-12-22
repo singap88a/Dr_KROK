@@ -107,7 +107,7 @@ function ProductCard({ item }) {
         )}
 
         {/* Badges */}
-        {item.is_bestseller && (
+        {!!item.is_bestseller && (
           <span className="absolute top-2 left-2 flex items-center gap-1 text-[10px] font-bold text-amber-700 bg-amber-100 px-2 py-0.5 rounded-full">
             <FaStar size={8} /> {t("merchantsPage.best")}
           </span>

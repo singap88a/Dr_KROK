@@ -11,6 +11,7 @@ import LiveCourseModals from "../../../components/Courses/CourseLessons/LiveCour
 import { useLivePeriodicQuiz } from "../../../components/Courses/CourseLessons/hooks/useLivePeriodicQuiz";
 import { useLiveCourseData } from "../../../components/Courses/CourseLessons/hooks/useLiveCourseData";
 import BatchInfoCard from "../../../components/Courses/InfoCards/BatchInfoCard";
+import LessonNavigation from "../../../components/Courses/LessonPlayer/LessonNavigation";
 import { formatSessionTimeRaw, isLinkActive, getTimeUntilStart } from "../../../components/Courses/LiveCourses/timeUtils.jsx";
 
 export default function LiveCourseLessons() {
@@ -232,6 +233,11 @@ export default function LiveCourseLessons() {
                     course?.group?.id ??
                     null
                   }
+                />
+                <LessonNavigation
+                  sections={sortedSections}
+                  currentLesson={currentLesson}
+                  onLessonClick={handleLessonClickWithClose}
                 />
               </div>
             </>

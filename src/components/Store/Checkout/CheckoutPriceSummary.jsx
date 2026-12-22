@@ -110,7 +110,7 @@ export default function CheckoutPriceSummary({
         {itemType === 1 && (
           <div className="flex items-center justify-between mt-2 text-sm text-text-secondary">
             <div>{t("books.delivery")}</div>
-            <div>{t("books.free")}</div>
+            <div>{t("books.deliveryNotIncluded", "Delivery not included")}</div>
           </div>
         )}
         {/* Embroidery line */}

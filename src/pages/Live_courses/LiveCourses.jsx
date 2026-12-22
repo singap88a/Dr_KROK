@@ -59,7 +59,7 @@ export default function LiveCourses({ courses, favoriteIds, onToggleFavorite, go
               <div className={`px-2 py-1 text-xs font-semibold text-white rounded-full shadow-lg w-max ${getTimeStatus(course.started_at).color}`}>
                 {t(`liveCourses.${getTimeStatus(course.started_at).status}`, getTimeStatus(course.started_at).text)}
               </div>
-              {course.is_bestseller && (
+              {!!course.is_bestseller && (
                 <div className="flex items-center gap-1 px-2 py-1 text-xs font-bold text-white bg-yellow-500 rounded-full shadow-lg w-max">
                   <FiStar /> {t("courses.bestseller", "Bestseller")}
                 </div>

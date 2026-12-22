@@ -11,6 +11,7 @@ import { useVideoPeriodicQuiz } from "../../../components/Courses/CourseLessons/
 import { useVideoCourseData } from "../../../components/Courses/CourseLessons/hooks/useVideoCourseData";
 import CourseContentSidebar from "./CourseContentSidebar";
 import InstructorCard from "../../../components/Courses/InfoCards/InstructorCard";
+import LessonNavigation from "../../../components/Courses/LessonPlayer/LessonNavigation";
 
 export default function CourseLessons() {
   const { id } = useParams();
@@ -199,6 +200,11 @@ export default function CourseLessons() {
                   lessonLoading={lessonLoading}
                   lessonError={lessonError}
                   onRetryLesson={retryCurrentLesson}
+                />
+                <LessonNavigation
+                  sections={sections}
+                  currentLesson={currentLesson}
+                  onLessonClick={handleLessonClick}
                 />
                 <InstructorCard course={course} t={t} />
               </div>

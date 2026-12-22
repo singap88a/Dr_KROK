@@ -497,6 +497,7 @@
     "fill_delivery_info": "Fill in your delivery information",
     "total": "Total",
     "free": "Free",
+    "deliveryNotIncluded": "Delivery not included",
     "client_name": "First & Father's Name",
     "enter_client_name": "Enter first & father's name (e.g. John David)",
     "second_client_name": "Third Name / Surname",

@@ -46,10 +46,8 @@ const CourseContentSidebar = ({
     onLessonClick(lesson);
   };
 
+  // Keep the sidebar open on mobile: clicking a section name now expands its lessons list
   const handleSectionClickWithClose = (section) => {
-    if (window.innerWidth < 1024) {
-      setIsSidebarOpen(false);
-    }
     onSectionClick(section);
   };
 

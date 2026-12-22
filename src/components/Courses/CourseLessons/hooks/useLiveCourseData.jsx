@@ -393,10 +393,8 @@ export function useLiveCourseData(id) {
     handleLessonClick(lesson);
   };
 
+  // Keep the sidebar open on mobile: clicking a section name now expands its lessons list
   const handleSectionClickWithClose = (section) => {
-    if (window.innerWidth < 1024) {
-      setIsSidebarOpen(false);
-    }
     handleSectionClick(section);
   };
 

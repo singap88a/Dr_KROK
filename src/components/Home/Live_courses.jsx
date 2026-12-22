@@ -180,7 +180,7 @@ export default function Live_courses({ courses }) {
           style={{ paddingBottom: "50px" }}
         >
           {list.map((course) => {
-            const hasDiscount = course.discount && course.discount > 0;
+            const hasDiscount = Number(course.discount) > 0;
             const finalPrice = hasDiscount
               ? (course.price - course.discount).toFixed(2)
               : course.price.toFixed(2);
@@ -193,7 +193,10 @@ export default function Live_courses({ courses }) {
 
             return (
               <SwiperSlide key={course.id} className="!h-auto">
-                <div className="relative h-full cursor-pointer group">
+                <div
+                  className="relative h-full cursor-pointer group"
+                  onClick={() => navigate(`/live-courses/${course.id}`)}
+                >
                   {/* Main Card */}
                   <div className="relative flex flex-col h-full overflow-hidden transition-all duration-300 bg-white border border-gray-200 shadow-lg dark:bg-gray-800 rounded-2xl hover:shadow-xl dark:border-gray-700 group-hover:-translate-y-2">
                     
@@ -238,7 +241,7 @@ export default function Live_courses({ courses }) {
                         <div className={`px-3 py-1 w-max text-xs font-semibold text-white rounded-full shadow-lg ${timeStatus.color}`}>
                           {t(`liveCourses.${timeStatus.status}`, timeStatus.text)}
                         </div>
-                        {course.is_bestseller && (
+                        {!!course.is_bestseller && (
                           <div className="flex w-max items-center gap-1 px-2 py-1 text-xs font-bold text-white bg-yellow-500 rounded-full shadow-lg">
                             <FiStar /> {t("courses.bestseller", "Bestseller")}
                           </div>
@@ -309,6 +312,7 @@ export default function Live_courses({ courses }) {
                         
                         <Link
                           to={`/live-courses/${course.id}`}
+                          onClick={(e) => e.stopPropagation()}
                           className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-white transition-all duration-200 rounded-xl bg-primary hover:shadow-md hover:brightness-110"
                         >
                           <FiPlay className="text-sm" />

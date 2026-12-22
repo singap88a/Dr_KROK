@@ -290,7 +290,7 @@ export default function CenterCourseDetails() {
                 ? (Number(course.price) - (Number(course.price) * Number(course.discount) / 100)).toFixed(2)
                 : Number(course.price).toFixed(2)}
             </span>
-            {course.discount && Number(course.discount) > 0 && (
+            {Number(course.discount) > 0 && (
               <>
                 <span className="text-base line-through text-text-muted sm:text-lg">
                   ₴{Number(course.price).toFixed(2)}

@@ -37,7 +37,7 @@ export default function VideoCourses({ courses, favoriteIds, onToggleFavorite, g
                 {Math.round(course.discount)}%
               </span>
             )}
-            {course.is_bestseller && (
+            {!!course.is_bestseller && (
               <span className="absolute flex items-center gap-1 px-2 py-1 text-xs font-bold text-white bg-yellow-500 rounded shadow bottom-3 right-3">
                 <FiStar /> {t("courses.bestseller", "Bestseller")}
               </span>

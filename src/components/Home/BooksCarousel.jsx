@@ -178,7 +178,7 @@ function BooksCarousel() {
                     />
 
                     {/* Bestseller Badge */}
-                    {b.is_bestseller && (
+                    {!!b.is_bestseller && (
                       <div className="absolute z-10 bottom-3 right-3 flex items-center gap-1 px-2 py-1 text-xs font-bold text-white bg-yellow-500 rounded-lg shadow-md">
                         <FiStar className="text-xs" /> {t('books.bestseller', 'Bestseller')}
                       </div>

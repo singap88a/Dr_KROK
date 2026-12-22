@@ -55,7 +55,7 @@ export default function CenterCourses({ courses, favoriteIds, onToggleFavorite, 
                 <div className={`px-2 py-1 text-xs font-semibold text-white rounded-full shadow-lg w-max ${timeStatus.color}`}>
                   {t(`centerCourses.${timeStatus.status}`, timeStatus.text)}
                 </div>
-                {course.is_bestseller && (
+                {!!course.is_bestseller && (
                   <div className="flex items-center gap-1 px-2 py-1 text-xs font-bold text-white bg-yellow-500 rounded-full shadow-lg w-max">
                     <FiStar /> {t("courses.bestseller", "Bestseller")}
                   </div>
