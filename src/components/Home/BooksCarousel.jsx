@@ -26,7 +26,7 @@ function BooksCarousel() {
   useEffect(() => {
     const fetchBooks = async () => {
       try {
-        const response = await request("books?product_type=book");
+        const response = await request("books?product_type=booklet");
         const decodedBooks = (response.data || []).map(b => ({
           ...b,
           description: b.description ? he.decode(b.description) : ""
@@ -98,19 +98,19 @@ function BooksCarousel() {
 <div className="flex items-center justify-between mx-auto max-w-7xl">
   <div className="">
      <h2 className="text-3xl font-bold text-gray-900 dark:text-white">
-    {t('books.featured_books')}
+    {t('books.featured_booklets', 'Featured Booklets')}
   </h2>
 <p className="mt-2 text-gray-600 dark:text-gray-300">
-  {t('books.discover_best_selling')}
+  {t('books.discover_best_selling_booklets', 'Discover our best-selling booklets')}
 </p>
   </div>
 
   {/* Link to All Books */}
   <a
-    href="/store/books"
+    href="/store/booklets"
     className="font-medium underline text-primary dark:text-primary-400"
   >
-{t('books.all_books')}  </a>
+{t('books.all_booklets', 'All Booklets')}  </a>
 </div>
 
 
@@ -213,7 +213,7 @@ function BooksCarousel() {
 
                     {/* Button */}
                     <button
-                      onClick={() => navigate(`/store/books/${b.id}`)}
+                      onClick={() => navigate(`/store/booklets/${b.id}`)}
                       className="px-4 py-2 mt-5 text-sm font-medium text-white transition rounded-lg bg-primary hover:bg-primary/90"
                       aria-label={`${t('books.view_details', 'View Details')} - ${b.name}`}
                     >

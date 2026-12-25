@@ -1,6 +1,7 @@
 import Heroabout from "../../components/About/Heroabout";
 import OurStory from "../../components/About/OurStory";
 import Mission_Vision from "../../components/About/Mission_Vision";
+import Features from "../../components/Home/Features";
 import AboutFeatures from "../../components/About/AboutFeatures";
 import Testimonials from "../../components/About/Testimonials";
 import SEO from "../../components/SEO/SEO";
@@ -21,6 +22,7 @@ export default function About() {
         />
         <OurStory />
         <Mission_Vision />
+        <Features />
         <AboutFeatures />
         <Testimonials />
        </div>
