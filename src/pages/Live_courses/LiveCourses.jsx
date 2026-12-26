@@ -1,28 +1,17 @@
 import React from "react";
 import { FiHeart, FiCalendar, FiClock, FiUsers, FiStar } from "react-icons/fi";
+import { formatUkraineDate, serverTimeMs } from "../../utils/ukraineTime";
+import CoursePrice from "../../components/Courses/Pricing/CoursePrice";
 
 export default function LiveCourses({ courses, favoriteIds, onToggleFavorite, goToDetails, t, isLoggedIn, navigate }) {
-  const formatDate = (dateString) => {
-    const date = new Date(dateString);
-    return date.toLocaleDateString('en-US', {
-      month: 'short',
-      day: 'numeric'
-    });
-  };
+  const formatDate = (dateString) => formatUkraineDate(dateString, { month: "short", day: "numeric" });
 
-  const formatTime = (dateString) => {
-    const date = new Date(dateString);
-    return date.toLocaleTimeString('en-US', {
-      hour: '2-digit',
-      minute: '2-digit',
-      hour12: true
-    });
-  };
+  const formatTime = (dateString) =>
+    formatUkraineDate(dateString, { hour: "2-digit", minute: "2-digit" });
 
   const getTimeStatus = (dateString) => {
-    const now = new Date();
-    const courseDate = new Date(dateString);
-    const diffTime = courseDate.getTime() - now.getTime();
+    const courseMs = serverTimeMs(dateString);
+    const diffTime = courseMs - Date.now();
     const diffHours = Math.ceil(diffTime / (1000 * 60 * 60));
 
     if (diffHours < 0) return { status: 'ended', text: 'ENDED', color: 'bg-gray-500' };
@@ -44,7 +33,7 @@ export default function LiveCourses({ courses, favoriteIds, onToggleFavorite, go
             <img
               src={course.img}
               alt={course.title}
-              className="object-cover w-full h-[300px]"
+              className="object-cover w-full h-[300px] sm:h-full sm:min-h-[300px]"
             />
 
             {/* Live Badge */}
@@ -118,7 +107,7 @@ export default function LiveCourses({ courses, favoriteIds, onToggleFavorite, go
             <div className="flex items-center justify-between mb-2 text-xs text-gray-500 dark:text-gray-400">
               <div className="flex items-center gap-1">
                 <FiUsers className="text-xs" />
-                <span>Year {course.college_year}</span>
+                <span>{t("courses.collegeYear", "College Year")}: {course.college_year}</span>
               </div>
               <span className="px-2 py-1 bg-gray-100 rounded dark:bg-gray-700">
                 {course.language}
@@ -126,25 +115,8 @@ export default function LiveCourses({ courses, favoriteIds, onToggleFavorite, go
             </div>
 
             {/* Price & CTA */}
-            <div className="flex items-center justify-between pt-2 border-t border-gray-200 dark:border-gray-600">
-              <div className="flex flex-col">
-                <div className="flex items-center gap-2">
-                  <span className="text-lg font-bold text-primary">
-                    ₴{(course.price - (course.price * course.discount / 100)).toFixed(2)}
-                  </span>
-                  {course.discount > 0 && (
-                    <span className="text-sm text-gray-400 line-through">
-                      ₴{course.price.toFixed(2)}
-                    </span>
-                  )}
-                </div>
-                {course.is_installment_enabled && course.installment_monthly_amount && (
-                  <span className="text-[10px] font-semibold text-emerald-600 dark:text-emerald-400 flex items-center gap-1 mt-0.5">
-                    <span>💳</span>
-                    <span>{t("installments.installmentAvailable", "Installment:")} ₴{Number(course.installment_monthly_amount).toFixed(0)}/{t("installments.month", "mo")} ({course.installment_months} {t("installments.months", "months")})</span>
-                  </span>
-                )}
-              </div>
+            <div className="flex items-center justify-between gap-2 pt-2 border-t border-gray-200 dark:border-gray-600">
+              <CoursePrice course={course} priceClass="text-lg" />
 
               <div className="flex items-center gap-2">
                 {/* زر المفضلة مكان الخصم */}
@@ -162,7 +134,7 @@ export default function LiveCourses({ courses, favoriteIds, onToggleFavorite, go
                   <FiHeart className={`text-lg ${favoriteIds.includes(`live_course_${course.id}`) ? "text-red-500 fill-red-500" : "text-gray-500"}`} />
                 </button>
                 <button className="px-3 py-2 text-sm font-medium text-white rounded-lg bg-primary hover:shadow-md hover:brightness-110">
-                  {new Date(course.started_at) > new Date() ? t("liveCourses.joinLive", "Join Live") : t("liveCourses.viewDetails", "View Details")}
+                  {serverTimeMs(course.started_at) > Date.now() ? t("liveCourses.joinLive", "Join Live") : t("liveCourses.viewDetails", "View Details")}
                 </button>
               </div>
             </div>

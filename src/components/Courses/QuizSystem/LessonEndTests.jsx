@@ -3,6 +3,7 @@ import React from "react";
 import { FaUnlock, FaLock, FaQuestionCircle } from "react-icons/fa";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
+import { stripHtml } from "../../../utils/stripHtml";
 
 export const LessonEndTestsSection = ({ lesson, lessonStatuses, id, course, isLive = false }) => {
   const { t } = useTranslation();
@@ -101,7 +102,7 @@ export const LessonEndTestsSection = ({ lesson, lessonStatuses, id, course, isLi
                   </h6>
                   <p className="mt-1 text-xs text-text-muted">
                     {test.description &&
-                      test.description.replace(/<[^>]*>/g, "").substring(0, 100)}
+                      stripHtml(test.description).substring(0, 100)}
                     {test.description && test.description.length > 100 ? "..." : ""}
                   </p>
                   {(questionsCount !== null || totalScore !== null) && (

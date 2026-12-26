@@ -1,6 +1,5 @@
 import React, { Suspense, lazy } from "react";
 import Hero from "../../components/Home/Hero";
-import UniversityRepsPromo from "../../components/Home/UniversityRepsPromo";
 import SEO from "../../components/SEO/SEO";
 
 // Lazy-loaded components for below-the-fold content
@@ -11,6 +10,7 @@ const InstructorsCarousel = lazy(() => import("../../components/Home/Instructors
 const HomeBanners = lazy(() => import("../../components/Home/HomeBanners"));
 const Live_courses = lazy(() => import("../../components/Home/Live_courses"));
 const MerchantsCarousel = lazy(() => import("../../components/Home/MerchantsCarousel"));
+const UniversityRepsPromo = lazy(() => import("../../components/Home/UniversityRepsPromo"));
 const FlashOffers = lazy(() => import("../../components/Home/FlashOffers"));
 
 export default function DrKrokHome() {
@@ -21,16 +21,16 @@ export default function DrKrokHome() {
       />
       <Hero />
       <div className="">
-        <UniversityRepsPromo />
         <Suspense fallback={<div className="h-40 animate-pulse bg-gray-100 dark:bg-gray-800 rounded-xl m-8" />}>
           <CoursesPreview />
-          <Testimonials />
-          <FlashOffers />
+          <Live_courses />
           <BooksCarousel />
-          <Live_courses/>
+          <InstructorsCarousel />
+          <Testimonials />
           <MerchantsCarousel />
-          <HomeBanners/>
-          <InstructorsCarousel/>
+          <HomeBanners />
+          <UniversityRepsPromo />
+          <FlashOffers />
         </Suspense>
       </div>
     </div>

@@ -6,19 +6,10 @@ import {
   FaCalendarAlt,
   FaCheck,
 } from "react-icons/fa";
+import { formatUkraineDate } from "../../../utils/ukraineTime";
 
-const formatDate = (dateStr) => {
-  if (!dateStr) return null;
-  try {
-    return new Date(dateStr).toLocaleDateString(undefined, {
-      day: "2-digit",
-      month: "short",
-      year: "numeric",
-    });
-  } catch {
-    return dateStr;
-  }
-};
+const formatDate = (dateStr) =>
+  formatUkraineDate(dateStr, { day: "2-digit", month: "short", year: "numeric" });
 
 export default function TestsHistoryModal({ course, isOpen, onClose }) {
   const { t } = useTranslation();

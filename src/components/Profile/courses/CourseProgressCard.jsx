@@ -20,6 +20,7 @@ import {
   FaAward,
   FaCreditCard,
 } from "react-icons/fa";
+import { formatUkraineDate } from "../../../utils/ukraineTime";
 
 const isLive = (course) => {
   const type = String(course?.course_type || course?.type || "").toLowerCase();
@@ -31,18 +32,8 @@ const isLive = (course) => {
   );
 };
 
-const formatDate = (dateStr) => {
-  if (!dateStr) return null;
-  try {
-    return new Date(dateStr).toLocaleDateString(undefined, {
-      day: "2-digit",
-      month: "short",
-      year: "numeric",
-    });
-  } catch {
-    return dateStr;
-  }
-};
+const formatDate = (dateStr) =>
+  formatUkraineDate(dateStr, { day: "2-digit", month: "short", year: "numeric" });
 
 export default function CourseProgressCard({ course, onOpenTests, onOpenSchedule }) {
   const navigate = useNavigate();

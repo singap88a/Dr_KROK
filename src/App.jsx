@@ -44,7 +44,6 @@ const TermsAndConditions = lazy(() => import("./pages/TermsAndConditions/TermsAn
 const PurchasePolicy = lazy(() => import("./pages/PurchasePolicy/PurchasePolicy"));
 const Instructors = lazy(() => import("./pages/Instructors/Instructors"));
 const InstructorDetails = lazy(() => import("./pages/Instructors/InstructorDetails"));
-const LiveCourses = lazy(() => import("./pages/Live_courses/LiveCourses"));
 const LiveCourseDetails = lazy(() => import("./pages/Live_courses/LiveCourseDetails"));
 const LiveCourseLessons = lazy(() => import("./pages/Live_courses/LiveCourseLessons/LiveCourseLessons"));
 const PaymentSuccess = lazy(() => import("./pages/Payment/PaymentSuccess"));
@@ -58,6 +57,7 @@ const TestimonialsPage = lazy(() => import("./pages/Testimonials/Testimonials"))
 const Merchants = lazy(() => import("./pages/Merchants/Merchants"));
 const MerchantDetails = lazy(() => import("./pages/Merchants/MerchantDetails"));
 const CenterCourseDetails = lazy(() => import("./pages/Center_courses/CenterCourseDetails"));
+const LiveQuiz = lazy(() => import("./pages/LiveQuiz/LiveQuiz"));
 const MaintenancePage = lazy(() => import("./pages/Maintenance/MaintenancePage"));
 import { useApi } from "./context/ApiContext";
 
@@ -66,6 +66,7 @@ export default function App() {
   const location = useLocation();
   const isChatPage = location.pathname === "/gemini";
   const isProfilePage = location.pathname.toLowerCase().startsWith("/profile");
+  const isLiveQuizPage = location.pathname.toLowerCase().startsWith("/live-quiz/");
 
   // If platform is under maintenance (or previewing via /maintenance route), display the maintenance page
   const isMaintenanceRoute =
@@ -129,7 +130,7 @@ export default function App() {
             <Route path="/testimonials" element={<TestimonialsPage />} />
 
             <Route path="/profile" element={<Profile />} />
-            <Route path="/courses" element={<Courses />} />
+            <Route path="/courses" element={<Courses key="video" />} />
             <Route path="/courses/:id" element={<CourseDetails />} />
             <Route path="/courses/:id/lessons" element={<CourseLessons />} />
             <Route path="/courses/:id/test/:scope/:testId" element={<CourseTestRunner />} />
@@ -138,7 +139,8 @@ export default function App() {
             <Route path="/courses/:id/final-results" element={<TestResults />} />
             <Route path="/courses/:id/subscribe" element={<CourseSubscription />} />
 
-            <Route path="/live-courses" element={<LiveCourses />} />
+            <Route path="/live-courses" element={<Courses key="live" initialTab="live" />} />
+            <Route path="/center-courses" element={<Courses key="center" initialTab="center" />} />
             <Route path="/live-courses/:id" element={<LiveCourseDetails />} />
             <Route path="/live-courses/:id/subscribe" element={<CourseSubscription />} />
             <Route path="/live-courses/:id/lessons" element={<LiveCourseLessons />} />
@@ -171,17 +173,19 @@ export default function App() {
             <Route path="/merchants" element={<Merchants />} />
             <Route path="/merchants/:id" element={<MerchantDetails />} />
 
+            <Route path="/live-quiz/:shareCode" element={<LiveQuiz />} />
+
             <Route path="*" element={<NotFound />} />
           </Routes>
         </Suspense>
       </main>
-      {!isProfilePage && (
+      {!isProfilePage && !isLiveQuizPage && (
         <>
           <AI_Icon />
           <TelegramIcon />
         </>
       )}
-      {!isChatPage && !isProfilePage && (
+      {!isChatPage && !isProfilePage && !isLiveQuizPage && (
         <>
           <CTA />
           <Footer />

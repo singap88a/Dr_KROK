@@ -1,29 +1,13 @@
 import React, { useMemo, useState } from "react";
 import { FaStar } from "react-icons/fa";
-import { useTranslation } from "react-i18next";
 import LeaveReview from "../LeaveReview";
 import LoadingSpinner from "../../Common/LoadingSpinner";
 import RatingStars from "../../Common/RatingStars";
 import { useUser } from "../../../context/UserContext";
 import { useCourseRatings } from "./useCourseRatings";
+import { formatUkraineDate } from "../../../utils/ukraineTime";
 
 const DEFAULT_AVATAR = "/user.png";
-
-const formatReviewDate = (value, language) => {
-  if (!value) return "";
-  const date = new Date(typeof value === "string" ? value.replace(" ", "T") : value);
-  if (isNaN(date.getTime())) return "";
-  const lng = (language || "en").split("-")[0];
-  try {
-    return date.toLocaleDateString(lng === "ua" ? "uk" : lng, {
-      year: "numeric",
-      month: "short",
-      day: "numeric",
-    });
-  } catch {
-    return date.toLocaleDateString();
-  }
-};
 
 function ReviewsSkeleton() {
   return (
@@ -64,7 +48,6 @@ export default function CourseReviewsSection({
   t,
   type = "video_course",
 }) {
-  const { i18n } = useTranslation();
   const { userData, isLoggedIn } = useUser();
   const [justReviewed, setJustReviewed] = useState(false);
 
@@ -207,7 +190,7 @@ export default function CourseReviewsSection({
           const avatar =
             client?.image || client?.imageprofile || client?.avatar || DEFAULT_AVATAR;
           const name = client?.name || t("courses.anonymous", "Anonymous");
-          const date = formatReviewDate(review?.created_at, i18n?.language);
+          const date = formatUkraineDate(review?.created_at);
           return (
             <div
               key={review?.id ?? index}

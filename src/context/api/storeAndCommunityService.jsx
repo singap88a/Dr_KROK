@@ -189,6 +189,23 @@ export function createStoreAndCommunityService(request) {
     return await request(path, { auth: true, useCache: true });
   };
 
+  // Load every page of a paginated public list. The backend caps the page size and
+  // ignores per_page, so a single request can miss items.
+  const getAllPages = async (path) => {
+    const first = await request(`${path}?page=1`);
+    const totalPages = first?.pagination?.total_pages || 1;
+    const rest = await Promise.all(
+      Array.from({ length: totalPages - 1 }, (_, i) => request(`${path}?page=${i + 2}`))
+    );
+    return [first, ...rest].flatMap((res) => (Array.isArray(res?.data) ? res.data : []));
+  };
+
+  // Welcome slides shown once a new account is completed.
+  const getWelcomeMessages = async () => {
+    const messages = await getAllPages("welcome-messages");
+    return messages.sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
+  };
+
   const getJobs = async () => {
     return await request("job", { useCache: true });
   };
@@ -224,6 +241,8 @@ export function createStoreAndCommunityService(request) {
     getOrders,
     getMyOrderMessages,
     getNotifications,
+    getAllPages,
+    getWelcomeMessages,
     getJobs,
     submitJobApplication,
     getMyMaterials,

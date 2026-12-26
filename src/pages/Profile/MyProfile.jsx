@@ -13,6 +13,7 @@ import {
   extractBackendFieldErrors,
   translateBackendError,
   formatSocialUrl,
+  formatTelegramUrl,
   formatDateForInput,
 } from "../../components/Profile/profile/profileValidation";
 import ProfileBanners from "../../components/Profile/profile/ProfileBanners";
@@ -28,7 +29,7 @@ export default function MyProfile({
   onboardingIncompleteNotice = false,
 }) {
   const { t } = useTranslation();
-  const { request } = useApi();
+  const { request, getAllPages } = useApi();
 
   const [isEditing, setIsEditing] = useState(initialIsEditing);
   const [loading, setLoading] = useState(false);
@@ -66,9 +67,6 @@ export default function MyProfile({
 
   // Universities Dropdown State
   const [universities, setUniversities] = useState([]);
-  const [uniPage, setUniPage] = useState(1);
-  const [uniTotalPages, setUniTotalPages] = useState(1);
-  const [uniLoading, setUniLoading] = useState(false);
   const [uniSearch, setUniSearch] = useState("");
   const [uniDropdownOpen, setUniDropdownOpen] = useState(false);
   const uniDropdownRef = useRef(null);
@@ -116,20 +114,11 @@ export default function MyProfile({
   }, []);
 
   // Fetch dropdown options
-  const fetchUniversities = async (page = 1, append = false) => {
+  const fetchUniversities = async () => {
     try {
-      setUniLoading(true);
-      const res = await request(`universities?page=${page}`, { method: "GET" });
-      if (res?.data) {
-        const list = res.data.data || res.data || [];
-        setUniversities((prev) => (append ? [...prev, ...list] : list));
-        setUniTotalPages(res.data.last_page || 1);
-        setUniPage(page);
-      }
+      setUniversities(await getAllPages("universities"));
     } catch (err) {
       console.warn("Failed to fetch universities:", err);
-    } finally {
-      setUniLoading(false);
     }
   };
 
@@ -399,6 +388,7 @@ export default function MyProfile({
         university_id: formData.university_id,
         college_year: formData.college_year,
         specialization_id: formData.specialization_id || undefined,
+        telegram: formatTelegramUrl(formData.telegram),
         code_add_invite_friend: referralCode.trim(),
       };
 
@@ -457,7 +447,7 @@ export default function MyProfile({
         specialization_id: formData.specialization_id || undefined,
         facebook: formatSocialUrl(formData.facebook, "facebook.com"),
         instagram: formatSocialUrl(formData.instagram, "instagram.com"),
-        telegram: formatSocialUrl(formData.telegram, "t.me"),
+        telegram: formatTelegramUrl(formData.telegram),
         whatsapp: formatSocialUrl(formData.whatsapp, "wa.me"),
       };
 
@@ -654,10 +644,6 @@ export default function MyProfile({
           uniDropdownRef={uniDropdownRef}
           uniSearch={uniSearch}
           setUniSearch={setUniSearch}
-          uniPage={uniPage}
-          uniTotalPages={uniTotalPages}
-          uniLoading={uniLoading}
-          fetchUniversities={fetchUniversities}
           collegeYears={collegeYears}
         />
       </div>

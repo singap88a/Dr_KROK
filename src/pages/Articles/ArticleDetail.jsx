@@ -19,6 +19,7 @@ import 'swiper/css/pagination';
 import LoadingSpinner from '../../components/Common/LoadingSpinner';
 import SEO from '../../components/SEO/SEO';
 import { getArticlePath, stripHtml } from '../../utils/articleUtils';
+import { DATE_TIME, formatUkraineDate } from "../../utils/ukraineTime";
 
 const DEFAULT_INSTRUCTOR_IMAGE = '/logo.png';
 
@@ -26,13 +27,12 @@ export default function ArticleDetail() {
   const { slug } = useParams();
   const navigate = useNavigate();
   const { getBlogBySlug, getBlogs } = useApi();
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const [article, setArticle] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [recentArticles, setRecentArticles] = useState([]);
 
-  const currentLang = (i18n?.language || 'en').split('-')[0];
 
   useEffect(() => {
     let isMounted = true;
@@ -95,19 +95,7 @@ export default function ArticleDetail() {
     return () => { isMounted = false; };
   }, [getBlogs]);
 
-  const formatDate = (dateStr) => {
-    if (!dateStr) return '';
-    const [date, time] = dateStr.split(' ');
-    const [day, month, year] = date.split('-');
-    const dateObj = new Date(`${year}-${month}-${day}T${time?.replace(' ', '') || '00:00'}`);
-    return dateObj.toLocaleDateString(currentLang === 'ua' ? 'uk-UA' : 'en-US', {
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-    });
-  };
+  const formatDate = (dateStr) => formatUkraineDate(dateStr, { ...DATE_TIME, month: "long" });
 
   if (loading) {
     return (

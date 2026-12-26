@@ -8,6 +8,7 @@ import LoadingSpinner from "../../components/Common/LoadingSpinner";
 import RepPendingStatus from "../../components/UniversityRepresentative/RepPendingStatus";
 import RepRejectedStatus from "../../components/UniversityRepresentative/RepRejectedStatus";
 import RepDashboard from "../../components/UniversityRepresentative/RepDashboard";
+import { formatUkraineDate } from "../../utils/ukraineTime";
 
 export default function UniversityStudents() {
   const { t, i18n } = useTranslation();
@@ -60,19 +61,7 @@ export default function UniversityStudents() {
     }
   }, [isLoggedIn, userData, loadRepState]);
 
-  const formatDate = (dateStr) => {
-    if (!dateStr) return "";
-    try {
-      const date = new Date(dateStr);
-      return date.toLocaleDateString(i18n.language === "ua" ? "uk-UA" : "en-US", {
-        year: "numeric",
-        month: "short",
-        day: "numeric",
-      });
-    } catch {
-      return dateStr;
-    }
-  };
+  const formatDate = (dateStr) => formatUkraineDate(dateStr);
 
   if (loading) {
     return (

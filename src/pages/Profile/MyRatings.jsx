@@ -6,6 +6,7 @@ import { useUser } from "../../context/UserContext";
 import { useApi } from "../../context/ApiContext";
 import LoadingSpinner from "../../components/Common/LoadingSpinner";
 import RatingCard from "../../components/Profile/ratings/RatingCard";
+import { DATE_TIME, formatUkraineDate } from "../../utils/ukraineTime";
 
 export default function MyRatings({ user, onRatingsUpdate }) {
   const { t } = useTranslation();
@@ -44,39 +45,7 @@ export default function MyRatings({ user, onRatingsUpdate }) {
     }
   };
 
-  const formatDate = (dateString) => {
-    if (!dateString) return "";
-    try {
-      const parts = dateString.split(" ");
-      if (parts.length >= 2) {
-        const datePart = parts[0];
-        const timePart = parts[1];
-        const ampm = parts[2];
-
-        const [day, month, year] = datePart.split("-");
-        const [hours, minutes] = timePart.split(":");
-
-        let hour24 = parseInt(hours);
-        if (ampm === "PM" && hour24 !== 12) hour24 += 12;
-        if (ampm === "AM" && hour24 === 12) hour24 = 0;
-
-        const date = new Date(year, month - 1, day, hour24, minutes);
-        return date.toLocaleDateString("en-US", {
-          year: "numeric",
-          month: "short",
-          day: "numeric",
-          hour: "2-digit",
-          minute: "2-digit",
-        });
-      }
-
-      const date = new Date(dateString);
-      if (isNaN(date.getTime())) return dateString;
-      return date.toLocaleDateString();
-    } catch {
-      return dateString;
-    }
-  };
+  const formatDate = (dateString) => formatUkraineDate(dateString, DATE_TIME);
 
   if (!isLoggedIn) {
     return (

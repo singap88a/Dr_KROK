@@ -9,7 +9,7 @@ import CoursesFilterBar from "../../components/Courses/Catalog/CoursesFilterBar"
 import CoursesFilterModal from "../../components/Courses/Catalog/CoursesFilterModal";
 import { useCoursesCatalog } from "../../components/Courses/Catalog/useCoursesCatalog";
 
-export default function Courses() {
+export default function Courses({ initialTab = "video" }) {
   const {
     activeTab,
     setActiveTab,
@@ -51,7 +51,7 @@ export default function Courses() {
     isLoggedIn,
     navigate,
     t,
-  } = useCoursesCatalog();
+  } = useCoursesCatalog(initialTab);
 
   return (
     <div className="min-h-screen py-10 transition-colors duration-300">

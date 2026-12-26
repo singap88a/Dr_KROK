@@ -11,7 +11,7 @@ export default function OnboardingProgressBar({
     <div className="px-6 pt-6 pb-4 bg-gradient-to-b from-primary/10 via-surface to-surface border-b border-border/50">
       <div className="flex items-center justify-between gap-4 mb-3">
         <div className="flex items-center gap-2">
-          <span className="w-8 h-8 rounded-xl bg-primary text-white flex items-center justify-center text-sm shadow-sm">
+          <span className="shrink-0 w-8 h-8 rounded-xl bg-primary text-white flex items-center justify-center text-sm shadow-sm">
             <StepIcon />
           </span>
           <div>

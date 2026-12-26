@@ -172,7 +172,9 @@ export default function ProfileAvatarCard({
               <div className="space-y-1 text-left">
                 <label className="text-[11px] font-bold text-text-secondary uppercase px-1">
                   <FaTelegram className="inline mr-1 text-blue-500" /> Telegram{" "}
-                  <span className="text-[9px] font-normal lowercase opacity-70">(Optional)</span>
+                  <span className="text-[9px] font-normal text-red-500">
+                    * ({t("common.required", "Required")})
+                  </span>
                 </label>
                 <input
                   type="text"
@@ -180,7 +182,7 @@ export default function ProfileAvatarCard({
                   value={formData.telegram}
                   onChange={handleInputChange}
                   onBlur={handleBlur}
-                  placeholder="https://t.me/..."
+                  placeholder="+380... / @username"
                   {...a11yProps("telegram")}
                   className={fieldClass(
                     "telegram",
@@ -197,14 +199,19 @@ export default function ProfileAvatarCard({
                 className={`flex items-center justify-between p-2.5 rounded-lg border transition-all ${
                   user.telegram
                     ? "border-border hover:border-primary/50 bg-gray-50/50 dark:bg-gray-800/50"
-                    : "border-dashed border-border opacity-50 cursor-default"
+                    : "border-dashed border-red-400 cursor-default"
                 }`}
               >
                 <div className="flex items-center gap-3">
                   <div className="p-1.5 rounded bg-blue-50 dark:bg-blue-900/20">
                     <FaTelegram className="text-blue-500 text-xs" />
                   </div>
-                  <span className="text-xs font-medium">Telegram</span>
+                  <span className="text-xs font-medium">
+                    Telegram{" "}
+                    <span className="text-[10px] font-normal text-red-500">
+                      * ({t("common.required", "Required")})
+                    </span>
+                  </span>
                 </div>
                 <span className="text-[10px] text-text-muted">
                   {user.telegram ? "View" : "None"}

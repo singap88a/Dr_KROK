@@ -25,27 +25,8 @@ import {
 import { useTranslation } from "react-i18next";
 import { useApi } from "../../context/ApiContext";
 import { toast } from "react-toastify";
-
-// ── Tiny price helper ─────────────────────────────────────────────────────────
-function Price({ price, discount, currency = "₴" }) {
-  const hasDisc = Number(discount) > 0;
-  const final = hasDisc
-    ? (Number(price) * (1 - Number(discount) / 100)).toFixed(0)
-    : Number(price).toFixed(0);
-  return (
-    <div className="flex items-center gap-1.5 flex-wrap">
-      <span className="text-sm font-bold text-primary">{currency}{final}</span>
-      {hasDisc && (
-        <>
-          <span className="text-xs text-gray-400 line-through">{currency}{Number(price).toFixed(0)}</span>
-          <span className="text-[10px] font-bold text-emerald-600 bg-emerald-50 dark:bg-emerald-900/20 px-1.5 py-0.5 rounded">
-            -{discount}%
-          </span>
-        </>
-      )}
-    </div>
-  );
-}
+import { formatUkraineDate } from "../../utils/ukraineTime";
+import CoursePrice from "../../components/Courses/Pricing/CoursePrice";
 
 // ── Course Card (Video / Live) ────────────────────────────────────────────────
 function CourseCard({ course, type = "video" }) {
@@ -97,7 +78,7 @@ function CourseCard({ course, type = "video" }) {
           )}
         </div>
         <div className="mt-auto pt-4 border-t border-gray-100 dark:border-gray-700 flex items-center justify-between gap-2">
-          <Price price={course.price} discount={course.discount} />
+          <CoursePrice course={course} priceClass="text-base" />
           <Link
             to={route}
             className="flex items-center justify-center px-4 py-2 text-sm font-semibold text-white bg-primary rounded-lg hover:opacity-90 transition-opacity shrink-0 shadow-sm"
@@ -153,7 +134,7 @@ function CenterCourseCard({ course }) {
           {course.start_date && (
             <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-300">
               <FaCalendarAlt size={14} className="text-gray-400 flex-shrink-0" />
-              {new Date(course.start_date).toLocaleDateString()}
+              {formatUkraineDate(course.start_date)}
             </div>
           )}
           {course.seats_left !== undefined && (
@@ -164,7 +145,7 @@ function CenterCourseCard({ course }) {
           )}
         </div>
         <div className="mt-auto pt-4 border-t border-gray-100 dark:border-gray-700 flex items-center justify-between gap-2">
-          <Price price={course.price} discount={course.discount} />
+          <CoursePrice course={course} priceClass="text-base" />
           <Link
             to={`/center-courses/${course.id}`}
             className="flex items-center justify-center px-4 py-2 text-sm font-semibold text-white bg-primary rounded-lg hover:opacity-90 transition-opacity shrink-0 shadow-sm"

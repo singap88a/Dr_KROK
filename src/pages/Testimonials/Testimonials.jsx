@@ -1,39 +1,11 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { FaStar, FaPlay, FaTimes, FaFire, FaBookOpen, FaUserGraduate } from "react-icons/fa";
 import { useTranslation } from "react-i18next";
 import { useApi } from "../../context/ApiContext";
 import Pagination from "../../components/Common/Pagination";
+import VideoModal from "../../components/Modals/VideoModal";
 
 const PER_PAGE = 12;
-
-// Helper to convert YouTube watch/short URLs or standard URLs to embed format
-const getEmbedVideoUrl = (url) => {
-  if (!url || typeof url !== "string") return "";
-  const trimmed = url.trim();
-  if (!trimmed) return "";
-
-  // Check if it's a YouTube URL
-  const ytMatch = trimmed.match(
-    /(?:youtu\.be\/|youtube\.com\/(?:embed\/|v\/|watch\?v=|watch\?.+&v=|shorts\/))([\w-]{11})/i
-  );
-  if (ytMatch && ytMatch[1]) {
-    return `https://www.youtube.com/embed/${ytMatch[1]}?autoplay=0&rel=0`;
-  }
-
-  // Check for Vimeo URL
-  const vimeoMatch = trimmed.match(/vimeo\.com\/(?:video\/)?([0-9]+)/i);
-  if (vimeoMatch && vimeoMatch[1]) {
-    return `https://player.vimeo.com/video/${vimeoMatch[1]}`;
-  }
-
-  return trimmed;
-};
-
-// Check if string points to a raw video file (mp4, webm, etc.)
-const isDirectVideoFile = (url) => {
-  if (!url || typeof url !== "string") return false;
-  return /\.(mp4|webm|ogg|mov)(\?.*)?$/i.test(url);
-};
 
 export default function Testimonials() {
   const { t } = useTranslation();
@@ -42,7 +14,6 @@ export default function Testimonials() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [selectedVideo, setSelectedVideo] = useState(null);
-  const [showVideoModal, setShowVideoModal] = useState(false);
   const [selectedTestimonialForText, setSelectedTestimonialForText] = useState(null);
 
   // Pagination
@@ -79,15 +50,7 @@ export default function Testimonials() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  const openVideoModal = (videoUrl) => {
-    setSelectedVideo(videoUrl);
-    setShowVideoModal(true);
-  };
-
-  const closeVideoModal = () => {
-    setShowVideoModal(false);
-    setSelectedVideo(null);
-  };
+  const closeVideoModal = useCallback(() => setSelectedVideo(null), []);
 
   const openTextModal = (item) => setSelectedTestimonialForText(item);
   const closeTextModal = () => setSelectedTestimonialForText(null);
@@ -143,8 +106,6 @@ export default function Testimonials() {
               {testimonials.map((item) => {
                 const isTop = Boolean(item.is_top);
                 const hasVideo = Boolean(item.video && item.video.trim() !== "");
-                const embedUrl = hasVideo ? getEmbedVideoUrl(item.video) : "";
-                const isDirect = hasVideo ? isDirectVideoFile(item.video) : false;
 
                 return (
                   <div
@@ -162,31 +123,6 @@ export default function Testimonials() {
                           <FaFire className="text-[11px]" />
                           {t("testimonials.top_badge", "Top Review")}
                         </span>
-                      </div>
-                    )}
-
-                    {/* Top Video embed if video exists */}
-                    {isTop && hasVideo && (
-                      <div className="relative w-full aspect-video bg-black rounded-t-2xl overflow-hidden flex-shrink-0">
-                        {isDirect ? (
-                          <video
-                            src={item.video}
-                            controls
-                            preload="metadata"
-                            poster={item.image || undefined}
-                            className="w-full h-full object-cover"
-                          />
-                        ) : (
-                          <iframe
-                            src={embedUrl}
-                            title={`${item.name} - Testimonial Video`}
-                            className="w-full h-full"
-                            frameBorder="0"
-                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                            allowFullScreen
-                            loading="lazy"
-                          />
-                        )}
                       </div>
                     )}
 
@@ -268,11 +204,10 @@ export default function Testimonials() {
                           </button>
                         )}
 
-                        {/* Video button for cards without embedded player */}
-                        {(!isTop || !hasVideo) && hasVideo && (
+                        {hasVideo && (
                           <button
                             type="button"
-                            onClick={() => openVideoModal(item.video)}
+                            onClick={() => setSelectedVideo(item.video)}
                             className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-primary hover:bg-primary/90 transition-colors rounded-lg shadow-sm"
                             title={t("testimonials.watch_video", "Watch Video")}
                           >
@@ -300,40 +235,11 @@ export default function Testimonials() {
         )}
       </div>
 
-      {/* Video Modal (Popup used for standard reviews or direct clicks) */}
-      {showVideoModal && selectedVideo && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fadeIn">
-          <div className="relative w-full max-w-4xl p-2 mx-auto bg-white rounded-xl dark:bg-gray-800 shadow-2xl">
-            <button
-              type="button"
-              onClick={closeVideoModal}
-              className="absolute z-10 flex items-center justify-center w-8 h-8 text-white bg-red-500 rounded-full shadow-lg -top-3 -right-3 hover:bg-red-600 focus:outline-none"
-              title={t("testimonials.close_video", "Close")}
-            >
-              <FaTimes />
-            </button>
-
-            <div className="relative w-full overflow-hidden bg-black rounded-lg aspect-video">
-              {isDirectVideoFile(selectedVideo) ? (
-                <video src={selectedVideo} controls autoPlay className="w-full h-full object-cover" />
-              ) : (
-                <iframe
-                  src={getEmbedVideoUrl(selectedVideo)}
-                  title="Testimonial Video"
-                  className="absolute top-0 left-0 w-full h-full"
-                  frameBorder="0"
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                  allowFullScreen
-                />
-              )}
-            </div>
-          </div>
-        </div>
-      )}
+      <VideoModal videoUrl={selectedVideo} onClose={closeVideoModal} />
 
       {/* Full Text Review Modal (Popup) */}
       {selectedTestimonialForText && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fadeIn">
+        <div className="fixed inset-0 z-[120] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fadeIn">
           <div className="relative w-full max-w-xl p-6 sm:p-8 mx-auto bg-white shadow-2xl rounded-2xl dark:bg-gray-800 max-h-[85vh] flex flex-col">
             <button
               type="button"

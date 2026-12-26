@@ -32,6 +32,7 @@ import LoadingSpinner from "../../components/Common/LoadingSpinner";
 import LeaveReview from "../../components/Courses/LeaveReview.jsx";
 import TopStudentsSlider from "../../components/Common/TopStudentsSlider";
 import SEO from "../../components/SEO/SEO";
+import { DATE_TIME, formatUkraineDate, serverTimeMs } from "../../utils/ukraineTime";
 
 export default function CenterCourseDetails() {
   const { id } = useParams();
@@ -168,34 +169,15 @@ export default function CenterCourseDetails() {
     return levelMap[level] || level;
   };
 
-  const formatDate = (dateString) => {
-    if (!dateString) return '';
-    try {
-      const date = new Date(dateString);
-      if (isNaN(date.getTime())) return dateString;
-
-      const formattedDate = date.toLocaleDateString('en-US', {
-        year: 'numeric',
-        month: 'short',
-        day: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit'
-      });
-
-      return `${formattedDate}`;
-    } catch {
-      return dateString;
-    }
-  };
+  const formatDate = (dateString) => formatUkraineDate(dateString, DATE_TIME);
 
   const getTimeStatus = (course) => {
     if (course.is_full) return { status: 'full', text: 'FULL', color: 'bg-red-500' };
     
     if (!course.start_date && !course.started_at) return { status: 'upcoming', text: 'UPCOMING', color: 'bg-blue-500' };
     
-    const now = new Date();
-    const courseDate = new Date(course.start_date || course.started_at);
-    const diffTime = courseDate.getTime() - now.getTime();
+    const courseMs = serverTimeMs(course.start_date || course.started_at);
+    const diffTime = courseMs - Date.now();
     const diffHours = Math.ceil(diffTime / (1000 * 60 * 60));
 
     if (diffHours < 0 || course.status === 'expired') return { status: 'ended', text: 'ENDED', color: 'bg-gray-500' };

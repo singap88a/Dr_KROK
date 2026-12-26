@@ -4,12 +4,14 @@ import { useTranslation } from "react-i18next";
 import { useApi } from "../../../context/ApiContext";
 import { useUser } from "../../../context/UserContext";
 import { toast } from "react-toastify";
+import { serverTimeMs } from "../../../utils/ukraineTime";
+import { getInstallmentFields } from "../../../utils/coursePricing";
 
 const PER_PAGE = 12;
 
 let lastDetailsNav = { target: "", at: 0 };
 
-export function useCoursesCatalog() {
+export function useCoursesCatalog(initialTab = "video") {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const location = useLocation();
@@ -24,7 +26,7 @@ export function useCoursesCatalog() {
   } = useApi();
   const { isLoggedIn } = useUser();
 
-  const [activeTab, setActiveTab] = useState("video"); // video | live | center
+  const [activeTab, setActiveTab] = useState(initialTab); // video | live | center
   const [query, setQuery] = useState("");
   const [showBestsellers, setShowBestsellers] = useState(false);
   const [centerFilter, setCenterFilter] = useState("closest"); // closest | expired | completed
@@ -116,11 +118,7 @@ export function useCoursesCatalog() {
           img: c.image && typeof c.image === "string" && c.image.length > 0 ? c.image : "/logo.png",
           specialization: c.specialization,
           college_year: c.college_year,
-          is_installment_enabled: Boolean(c.is_installment_enabled),
-          installment_total_price: c.installment_total_price != null ? Number(c.installment_total_price) : null,
-          installment_months: c.installment_months != null ? Number(c.installment_months) : null,
-          installment_monthly_amount: c.installment_monthly_amount != null ? Number(c.installment_monthly_amount) : null,
-          installment_down_payment: c.installment_down_payment != null ? Number(c.installment_down_payment) : null,
+          ...getInstallmentFields(c),
         }));
         setVideoCourses(mapped);
         if (res.pagination) {
@@ -145,11 +143,7 @@ export function useCoursesCatalog() {
           is_bestseller: c.is_bestseller,
           img: c.image && typeof c.image === "string" && c.image.length > 0 ? c.image : "/logo.png",
           specialization: c.specialization,
-          is_installment_enabled: Boolean(c.is_installment_enabled),
-          installment_total_price: c.installment_total_price != null ? Number(c.installment_total_price) : null,
-          installment_months: c.installment_months != null ? Number(c.installment_months) : null,
-          installment_monthly_amount: c.installment_monthly_amount != null ? Number(c.installment_monthly_amount) : null,
-          installment_down_payment: c.installment_down_payment != null ? Number(c.installment_down_payment) : null,
+          ...getInstallmentFields(c),
         }));
         setLiveCourses(mapped);
         if (res.pagination) {
@@ -212,6 +206,7 @@ export function useCoursesCatalog() {
         price: c.price ? Number(c.price) : 0,
         discount: c.discount ? Number(c.discount) : 0,
         img: c.image && typeof c.image === "string" && c.image.length > 0 ? c.image : "/logo.png",
+        ...getInstallmentFields(c),
       }));
       setVideoCourses(mapped);
       if (res.pagination) {
@@ -248,6 +243,7 @@ export function useCoursesCatalog() {
         rating: c.avg_rating ?? 0,
         is_bestseller: c.is_bestseller,
         img: c.image && typeof c.image === "string" && c.image.length > 0 ? c.image : "/logo.png",
+        ...getInstallmentFields(c),
       }));
       setLiveCourses(mapped);
       if (res.pagination) {
@@ -389,9 +385,7 @@ export function useCoursesCatalog() {
       if (c.status === "expired" || c.status === "completed") {
         isEnded = true;
       } else if (c.started_at) {
-        const now = new Date();
-        const courseDate = new Date(c.started_at);
-        const diffTime = courseDate.getTime() - now.getTime();
+        const diffTime = serverTimeMs(c.started_at) - Date.now();
         const diffHours = Math.ceil(diffTime / (1000 * 60 * 60));
         if (diffHours < 0) isEnded = true;
       }

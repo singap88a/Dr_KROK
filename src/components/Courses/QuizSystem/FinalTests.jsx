@@ -3,6 +3,7 @@ import React from "react";
 import { FaUnlock, FaLock, FaAward } from "react-icons/fa";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
+import { stripHtml } from "../../../utils/stripHtml";
 
 export const FinalTestsSection = ({ course, courseProgress, id }) => {
   const { t } = useTranslation();
@@ -65,7 +66,7 @@ export const FinalTestsSection = ({ course, courseProgress, id }) => {
                   </h6>
                   <p className="mt-1 text-xs text-text-muted">
                     {test.description &&
-                      test.description.replace(/<[^>]*>/g, "").substring(0, 100)}
+                      stripHtml(test.description).substring(0, 100)}
                     {test.description && test.description.length > 100 ? "..." : ""}
                   </p>
                 </div>

@@ -62,6 +62,26 @@ export const formatSocialUrl = (url, domain) => {
   return `https://${domain}/${cleanUrl}`;
 };
 
+// Turn an international phone number into +<digits>; null if it isn't a valid one.
+const toInternationalPhone = (value) => {
+  if (!/^\+?[0-9\s\-()]+$/.test(value)) return null;
+  let digits = value.replace(/\D/g, "");
+  if (!value.startsWith("+") && digits.startsWith("00")) digits = digits.slice(2);
+  // A leading 0 is a local number: Telegram links need the country code.
+  if (digits.startsWith("0") || digits.length < 9 || digits.length > 15) return null;
+  return `+${digits}`;
+};
+
+// Telegram number, username or link -> profile link (https://t.me/...)
+export const formatTelegramUrl = (value) => {
+  const v = (value || "").trim();
+  if (!v) return "";
+  const phone = toInternationalPhone(v);
+  if (phone) return `https://t.me/${phone}`;
+  if (/^telegram\.me\//i.test(v)) return `https://${v}`;
+  return formatSocialUrl(v, "t.me");
+};
+
 // Helper to translate backend errors
 export const translateBackendError = (errorMsg, t) => {
   if (typeof errorMsg !== "string") return t("profile.toast.update_fail", "Update failed");
@@ -177,7 +197,8 @@ export const validateField = (field, value, t) => {
         ? "" : t("profile.validation.instagram_invalid");
 
     case "telegram":
-      return isValidSocial(v, ["t.me", "telegram.me"], /^@?[A-Za-z0-9_]{5,32}$/)
+      if (!v) return t("profile.validation.telegram_required");
+      return toInternationalPhone(v) || isValidSocial(v, ["t.me", "telegram.me"], /^@?[A-Za-z][A-Za-z0-9_]{4,31}$/)
         ? "" : t("profile.validation.telegram_invalid");
 
     case "whatsapp": {

@@ -1,25 +1,17 @@
 import React from "react";
 import { FiHeart, FiCalendar, FiClock, FiUsers, FiStar, FiMapPin } from "react-icons/fi";
+import { formatUkraineDate, serverTimeMs } from "../../utils/ukraineTime";
 
 export default function CenterCourses({ courses, favoriteIds, onToggleFavorite, goToDetails, t, isLoggedIn, navigate }) {
-  const formatDate = (dateString) => {
-    if (!dateString) return "";
-    const date = new Date(dateString);
-    return date.toLocaleDateString('en-US', {
-      month: 'short',
-      day: 'numeric',
-      year: 'numeric'
-    });
-  };
+  const formatDate = (dateString) => formatUkraineDate(dateString);
 
   const getTimeStatus = (course) => {
     if (course.is_full) return { status: 'full', text: 'FULL', color: 'bg-red-500' };
     
     if (!course.start_date && !course.started_at) return { status: 'upcoming', text: 'UPCOMING', color: 'bg-blue-500' };
     
-    const now = new Date();
-    const courseDate = new Date(course.start_date || course.started_at);
-    const diffTime = courseDate.getTime() - now.getTime();
+    const courseMs = serverTimeMs(course.start_date || course.started_at);
+    const diffTime = courseMs - Date.now();
     const diffHours = Math.ceil(diffTime / (1000 * 60 * 60));
 
     if (diffHours < 0 || course.status === 'expired') return { status: 'ended', text: 'ENDED', color: 'bg-gray-500' };

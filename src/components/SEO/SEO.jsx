@@ -1,9 +1,11 @@
 import React from 'react';
 import { Helmet } from 'react-helmet-async';
 import { useLocation } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 
 const SEO = ({ title, description, image, url, noindex }) => {
   const location = useLocation();
+  const { i18n } = useTranslation();
   const siteTitle = 'DR-KROK';
   const fullTitle = title ? `${title} | ${siteTitle}` : 'DR-KROK';
   const defaultDescription = 'DR-KROK is a medical education platform for KROK exam preparation, courses, practice tests, simulations, and clinical cases for medical, dental, and pharmacy students.';
@@ -24,8 +26,8 @@ const SEO = ({ title, description, image, url, noindex }) => {
 
   return (
     <Helmet>
-      {/* Disable Google Translate globally */}
-      <html lang='en' translate='no' className='notranslate' />
+      {/* Disable Google Translate globally. No className on <html>: it would erase the "dark" class */}
+      <html lang={i18n.language === 'ua' ? 'uk' : 'en'} translate='no' />
       <body className='notranslate' translate='no' />
       <meta name='google' content='notranslate' />
       <meta name='googlebot' content='notranslate' />

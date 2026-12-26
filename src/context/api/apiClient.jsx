@@ -110,8 +110,7 @@ export const generateCacheKey = (path, options = {}) => {
   const authToken = getAuthToken();
   const lang = (
     i18n?.language ||
-    localStorage.getItem("DR_KROK_i18nextLng") ||
-    "en"
+    "ua"
   ).split("-")[0];
 
   return JSON.stringify({
@@ -302,8 +301,7 @@ async function performRequest(
   // Attach Accept-Language from current i18n language (map ua -> uk for backend)
   const currentLng = (
     i18n?.language ||
-    localStorage.getItem("DR_KROK_i18nextLng") ||
-    "en"
+    "ua"
   ).split("-")[0];
   const backendLng = currentLng === "ua" ? "uk" : currentLng;
   if (!finalHeaders["Accept-Language"]) {

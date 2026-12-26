@@ -1,10 +1,9 @@
 import React from "react";
 import {
   FaCheck,
-  FaChevronDown,
-  FaSearch,
   FaExclamationTriangle,
 } from "react-icons/fa";
+import OnboardingOptionList from "./OnboardingOptionList";
 
 export default function OnboardingStepFields({
   currentStepConfig,
@@ -15,23 +14,13 @@ export default function OnboardingStepFields({
   universities,
   collegeYears,
   specializations,
-  uniSearch,
-  setUniSearch,
-  uniDropdownOpen,
-  setUniDropdownOpen,
-  specSearch,
-  setSpecSearch,
-  specDropdownOpen,
-  setSpecDropdownOpen,
   handleNext,
-  selectedUni,
-  selectedSpec,
   t,
 }) {
   return (
-    <div className="space-y-6">
+    <div className="flex flex-col min-h-0 gap-4 sm:gap-6">
       {/* Step Header */}
-      <div className="space-y-1.5">
+      <div className="space-y-1.5 shrink-0">
         <h2 className="text-xl sm:text-2xl font-bold text-text flex items-center gap-2">
           <span>{currentStepConfig.title}</span>
           {currentStepConfig.optional && (
@@ -88,6 +77,31 @@ export default function OnboardingStepFields({
           </div>
           <p className="text-[11px] text-text-secondary">
             {t("profile.onboarding.phoneHint", "Include your country code, e.g., +380 or +20")}
+          </p>
+        </div>
+      )}
+
+      {/* Telegram */}
+      {currentStepConfig.id === "telegram" && (
+        <div className="space-y-2">
+          <input
+            type="text"
+            autoFocus
+            dir="ltr"
+            value={formData.telegram}
+            onChange={(e) => {
+              setFormData((p) => ({ ...p, telegram: e.target.value }));
+              if (stepError) setStepError("");
+            }}
+            onKeyDown={(e) => e.key === "Enter" && handleNext()}
+            placeholder="+380... / +20... / @username"
+            className="w-full px-4 py-3.5 rounded-2xl bg-background border border-border focus:border-primary focus:ring-2 focus:ring-primary/20 text-base text-text outline-none transition-all text-left"
+          />
+          <p className="text-[11px] text-text-secondary">
+            {t(
+              "profile.onboarding.telegramHint",
+              "Enter the number with your country code, or your Telegram username. We turn it into a link automatically."
+            )}
           </p>
         </div>
       )}
@@ -160,69 +174,16 @@ export default function OnboardingStepFields({
 
       {/* Step 4: University */}
       {currentStepConfig.id === "university" && (
-        <div className="space-y-3">
-          <div className="relative">
-            <button
-              type="button"
-              onClick={() => setUniDropdownOpen((o) => !o)}
-              className="w-full flex items-center justify-between px-4 py-3.5 border rounded-2xl bg-background border-border text-left"
-            >
-              <span
-                className={formData.university_id ? "font-semibold text-text" : "text-text-secondary"}
-              >
-                {selectedUni ? selectedUni.name : t("profile.select_university", "Select University")}
-              </span>
-              <FaChevronDown
-                className={`text-xs text-text-secondary transition-transform ${
-                  uniDropdownOpen ? "rotate-180" : ""
-                }`}
-              />
-            </button>
-
-            {uniDropdownOpen && (
-              <div className="absolute z-50 w-full mt-2 bg-surface border border-border rounded-2xl shadow-xl max-h-56 flex flex-col overflow-hidden">
-                <div className="p-2 border-b border-border flex items-center gap-2 bg-background">
-                  <FaSearch className="text-xs text-text-secondary shrink-0" />
-                  <input
-                    type="text"
-                    value={uniSearch}
-                    onChange={(e) => setUniSearch(e.target.value)}
-                    placeholder={t("profile.search_university", "Search university...")}
-                    className="flex-1 text-sm bg-transparent outline-none text-text"
-                    autoFocus
-                  />
-                </div>
-                <ul className="overflow-y-auto flex-1 divide-y divide-border/40">
-                  {universities
-                    .filter(
-                      (u) =>
-                        !uniSearch || u.name.toLowerCase().includes(uniSearch.toLowerCase())
-                    )
-                    .map((u) => (
-                      <li key={u.id}>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setFormData((p) => ({ ...p, university_id: u.id }));
-                            setUniDropdownOpen(false);
-                            setUniSearch("");
-                            if (stepError) setStepError("");
-                          }}
-                          className={`w-full px-4 py-3 text-sm text-start transition-colors hover:bg-primary/10 ${
-                            String(formData.university_id) === String(u.id)
-                              ? "bg-primary/15 font-bold text-primary"
-                              : "text-text"
-                          }`}
-                        >
-                          {u.name}
-                        </button>
-                      </li>
-                    ))}
-                </ul>
-              </div>
-            )}
-          </div>
-        </div>
+        <OnboardingOptionList
+          options={universities}
+          selectedId={formData.university_id}
+          onSelect={(id) => {
+            setFormData((p) => ({ ...p, university_id: id }));
+            if (stepError) setStepError("");
+          }}
+          searchPlaceholder={t("profile.search_university", "Search university...")}
+          emptyText={t("profile.onboarding.noResults", "No results found")}
+        />
       )}
 
       {/* Step 5: College Year */}
@@ -262,72 +223,19 @@ export default function OnboardingStepFields({
 
       {/* Step 6: Specialization (Optional) */}
       {currentStepConfig.id === "specialization" && (
-        <div className="space-y-3">
-          <div className="relative">
-            <button
-              type="button"
-              onClick={() => setSpecDropdownOpen((o) => !o)}
-              className="w-full flex items-center justify-between px-4 py-3.5 border rounded-2xl bg-background border-border text-left"
-            >
-              <span
-                className={
-                  formData.specialization_id ? "font-semibold text-text" : "text-text-secondary"
-                }
-              >
-                {selectedSpec
-                  ? selectedSpec.name
-                  : t("profile.select_specialization", "Select Specialization")}
-              </span>
-              <FaChevronDown
-                className={`text-xs text-text-secondary transition-transform ${
-                  specDropdownOpen ? "rotate-180" : ""
-                }`}
-              />
-            </button>
-
-            {specDropdownOpen && (
-              <div className="absolute z-50 w-full mt-2 bg-surface border border-border rounded-2xl shadow-xl max-h-56 flex flex-col overflow-hidden">
-                <div className="p-2 border-b border-border flex items-center gap-2 bg-background">
-                  <FaSearch className="text-xs text-text-secondary shrink-0" />
-                  <input
-                    type="text"
-                    value={specSearch}
-                    onChange={(e) => setSpecSearch(e.target.value)}
-                    placeholder={t("profile.search_specialization", "Search specialization...")}
-                    className="flex-1 text-sm bg-transparent outline-none text-text"
-                    autoFocus
-                  />
-                </div>
-                <ul className="overflow-y-auto flex-1 divide-y divide-border/40">
-                  {specializations
-                    .filter(
-                      (s) =>
-                        !specSearch || s.name.toLowerCase().includes(specSearch.toLowerCase())
-                    )
-                    .map((s) => (
-                      <li key={s.id}>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setFormData((p) => ({ ...p, specialization_id: s.id }));
-                            setSpecDropdownOpen(false);
-                            setSpecSearch("");
-                          }}
-                          className={`w-full px-4 py-3 text-sm text-start transition-colors hover:bg-primary/10 ${
-                            String(formData.specialization_id) === String(s.id)
-                              ? "bg-primary/15 font-bold text-primary"
-                              : "text-text"
-                          }`}
-                        >
-                          {s.name}
-                        </button>
-                      </li>
-                    ))}
-                </ul>
-              </div>
-            )}
-          </div>
-        </div>
+        <OnboardingOptionList
+          options={specializations}
+          selectedId={formData.specialization_id}
+          // Optional: choosing the selected option again clears it
+          onSelect={(id) =>
+            setFormData((p) => ({
+              ...p,
+              specialization_id: String(p.specialization_id) === String(id) ? "" : id,
+            }))
+          }
+          searchPlaceholder={t("profile.search_specialization", "Search specialization...")}
+          emptyText={t("profile.onboarding.noResults", "No results found")}
+        />
       )}
 
       {/* Error Message if validation fails */}

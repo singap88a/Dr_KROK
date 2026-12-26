@@ -9,6 +9,7 @@ import { toast } from "react-toastify";
 import { GoogleIcon, AppleIcon } from "../SocialIcons";
 import { FaEye, FaEyeSlash, FaExclamationTriangle } from "react-icons/fa";
 import { getDeviceInfo, isInAppBrowser } from "../../../utils/device";
+import { rememberLoginRedirect, takeLoginRedirect } from "../../../utils/loginRedirect";
 import DeviceErrorModal from "../../../components/Auth/DeviceErrorModal";
 
 export default function LoginPage() {
@@ -24,6 +25,8 @@ export default function LoginPage() {
   const { login: userLogin } = useUser();
   const { login: apiLogin } = useApi();
   const [searchParams] = useSearchParams();
+
+  useEffect(() => rememberLoginRedirect(location.search), [location.search]);
 
   useEffect(() => {
     const errorMsg = searchParams.get("deviceError");
@@ -80,7 +83,7 @@ export default function LoginPage() {
         userLogin(token, user, expiryData);
         localStorage.setItem('DR_KROK_show_completion_modal', 'true');
         setTimeout(() => {
-          navigate("/profile", { replace: true });
+          navigate(takeLoginRedirect() || "/profile", { replace: true });
         }, 1200);
       } else {
         if (
@@ -315,7 +318,7 @@ export default function LoginPage() {
             <div className="mt-6 text-sm text-center">
               {t('auth.login.no_account')}{" "}
               <Link
-                to="/register"
+                to={{ pathname: "/register", search: location.search }}
                 state={location.state}
                 className="font-medium text-primary hover:underline"
               >

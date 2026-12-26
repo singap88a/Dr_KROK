@@ -1,6 +1,7 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
 import { FaCommentDots, FaTimesCircle, FaShoppingCart } from "react-icons/fa";
+import { DATE_TIME, formatUkraineDate, serverTimeMs } from "../../../utils/ukraineTime";
 
 export default function OrderMessagesModal({
   isOpen,
@@ -12,7 +13,7 @@ export default function OrderMessagesModal({
   if (!isOpen || !order) return null;
 
   const messages = [...(order.messages || [])].sort(
-    (a, b) => new Date(b.sent_at) - new Date(a.sent_at)
+    (a, b) => serverTimeMs(b.sent_at) - serverTimeMs(a.sent_at)
   );
 
   return (
@@ -69,7 +70,7 @@ export default function OrderMessagesModal({
                 )}
                 <div className="flex items-center justify-between mt-2">
                   <span className="text-xs text-gray-500 dark:text-gray-400">
-                    {new Date(msg.sent_at).toLocaleString()}
+                    {formatUkraineDate(msg.sent_at, DATE_TIME)}
                   </span>
                   {!readMessageIds.includes(msg.id) && (
                     <span className="px-2 py-0.5 bg-blue-500 text-white text-[10px] rounded-full uppercase font-bold">

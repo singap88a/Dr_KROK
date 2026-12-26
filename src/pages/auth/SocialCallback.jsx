@@ -4,6 +4,7 @@ import axios from "axios";
 import { useUser } from '../../context/UserContext';
 import { toast } from 'react-toastify';
 import { useTranslation } from 'react-i18next';
+import { takeLoginRedirect } from '../../utils/loginRedirect';
 
 const SocialCallback = () => {
   const navigate = useNavigate();
@@ -90,7 +91,7 @@ const SocialCallback = () => {
               localStorage.setItem('DR_KROK_show_completion_modal', 'true');
               localStorage.setItem('DR_KROK_new_student_onboarding', 'true');
               
-              const redirectPath = "/profile";
+              const redirectPath = takeLoginRedirect() || "/profile";
               
               console.log("Final Redirect Path:", redirectPath);
 
@@ -120,7 +121,7 @@ const SocialCallback = () => {
             
             localStorage.setItem('DR_KROK_show_completion_modal', 'true');
             
-            const redirectPath = "/profile";
+            const redirectPath = takeLoginRedirect() || "/profile";
             
             localStorage.removeItem('DR_KROK_auth_flow');
             localStorage.removeItem('DR_KROK_return_url');

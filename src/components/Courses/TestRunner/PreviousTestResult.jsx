@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { FaArrowLeft, FaCheckCircle, FaExclamationTriangle, FaChartBar, FaClipboardList, FaSync, FaTimes } from "react-icons/fa";
 import { useApi } from "../../../context/ApiContext";
+import { formatUkraineDate } from "../../../utils/ukraineTime";
 
 const PASS_MARK_PERCENT = 65;
 
@@ -209,7 +210,7 @@ export default function PreviousTestResult({ test, previousTestResult, navigate,
                       <div className="p-3 bg-white rounded-lg dark:bg-gray-800 border border-border/50">
                         <div className="text-xs text-text-muted">{t("courses.testDate", "Test Date")}</div>
                         <div className="text-sm font-bold text-text truncate">
-                          {new Date(result.created_at).toLocaleDateString('en-US', {
+                          {formatUkraineDate(result.created_at, {
                             month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'
                           })}
                         </div>

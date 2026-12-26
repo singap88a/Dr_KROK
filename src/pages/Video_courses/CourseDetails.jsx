@@ -40,7 +40,6 @@ export default function CourseDetails() {
     handlePlay,
     handleVideoEnd,
     getLevelTranslation,
-    parseDate,
   } = useCourseDetailsLogic({ id, isLive: false });
 
   if (loading) {
@@ -94,7 +93,6 @@ export default function CourseDetails() {
           isDescriptionExpanded={isDescriptionExpanded}
           setIsDescriptionExpanded={setIsDescriptionExpanded}
           getLevelTranslation={getLevelTranslation}
-          parseDate={parseDate}
           isCompleted={isCompleted}
           isExpired={isExpired}
           userHasAccess={userHasAccess}

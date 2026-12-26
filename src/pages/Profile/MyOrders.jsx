@@ -18,6 +18,7 @@ import OrderStatusModal from "../../components/Profile/orders/OrderStatusModal";
 import OrderMessagesModal from "../../components/Profile/orders/OrderMessagesModal";
 import OrderFilterDropdown from "../../components/Profile/orders/OrderFilterDropdown";
 import { OrderDesktopRow, OrderMobileCard } from "../../components/Profile/orders/OrderRowAndCards";
+import { formatUkraineDate } from "../../utils/ukraineTime";
 
 // Status mapping helpers
 const mapStatusFromBackend = (status) => {
@@ -158,13 +159,7 @@ export default function MyOrders({ orders }) {
     return words.slice(0, maxWords).join(" ") + "...";
   };
 
-  const formatDate = (dateString) => {
-    const date = new Date(dateString);
-    const day = String(date.getDate()).padStart(2, "0");
-    const month = String(date.getMonth() + 1).padStart(2, "0");
-    const year = date.getFullYear();
-    return `${year}/${month}/${day}`;
-  };
+  const formatDate = (dateString) => formatUkraineDate(dateString);
 
   const normalizedOrders = normalizeOrders(orders);
 

@@ -17,6 +17,7 @@ import {
 import LessonFlashCards from "../LessonFlashCards";
 import LessonEssayQuestions from "../LessonEssayQuestions";
 import RecreationalQuizRunner from "./RecreationalQuizRunner";
+import { stripHtml } from "../../../utils/stripHtml";
 
 function SectionHeading({ title, count, badgeClass, textClass }) {
   return (
@@ -196,19 +197,19 @@ export default function LessonHomeworkSection({
 
   // ── Filter Options (only shown when > 1 category exists) ──────────────────
   const categoriesAvailable = [
-    hasRecreational && {
-      id: "recreational",
-      label: t("homework.filters.recreational", "Recreational"),
-      count: recreationalQuizzes.length,
-      activeClass:
-        "bg-violet-500/15 text-violet-700 dark:text-violet-300 border-violet-500/40",
-    },
     hasLessonTests && {
       id: "quizzes",
       label: t("homework.filters.quizzes", "Quizzes"),
       count: lessonEndTests.length,
       activeClass:
         "bg-sky-500/15 text-sky-700 dark:text-sky-300 border-sky-500/40",
+    },
+    hasRecreational && {
+      id: "recreational",
+      label: t("homework.filters.recreational", "Recreational"),
+      count: recreationalQuizzes.length,
+      activeClass:
+        "bg-violet-500/15 text-violet-700 dark:text-violet-300 border-violet-500/40",
     },
     hasFlashcards && {
       id: "flashcards",
@@ -309,7 +310,167 @@ export default function LessonHomeworkSection({
         </div>
       )}
 
-      {/* ── 1. Recreational Quizzes Section (Translucent Violet) ───────────── */}
+      {/* ── 1. Lesson Quizzes Section (mandatory, always first) (Translucent Sky Blue + Progress Bar) ── */}
+      {showTests && (
+        <section className="space-y-3">
+          <SectionHeading
+            title={t("courses.lessonEndTests", "Lesson End Assessment")}
+            count={lessonEndTests.length || null}
+            badgeClass="bg-sky-500/15 text-sky-700 dark:text-sky-300"
+          />
+
+          {lessonEndTests.length > 0 && (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+              {lessonEndTests.map((test, idx) => {
+                const questionsCount =
+                  test.number_student_questions > 0
+                    ? test.number_student_questions
+                    : test.questions_count ??
+                      test.total_questions ??
+                      (Array.isArray(test.quizzes) ? test.quizzes.length : null);
+                const totalScore =
+                  test.total_score ??
+                  test.score ??
+                  test.max_score ??
+                  (Array.isArray(test.quizzes) &&
+                  test.quizzes.length > 0 &&
+                  !(test.number_student_questions > 0)
+                    ? test.quizzes.reduce(
+                        (sum, q) => sum + Number(q.question_score || 1),
+                        0
+                      )
+                    : null);
+
+                return (
+                  <div
+                    key={`test-${test.id || idx}`}
+                    onClick={() => {
+                      if (canTakeLessonTest) {
+                        navigate(`${basePath}/test/lesson/${test.id}`, {
+                          state: {
+                            course,
+                            test,
+                            lessonId: currentLesson.id,
+                          },
+                        });
+                      }
+                    }}
+                    className={`group p-4 rounded-2xl border transition-all flex flex-col justify-between gap-3 ${
+                      canTakeLessonTest
+                        ? "border-sky-500/20 bg-sky-500/[0.05] hover:bg-sky-500/[0.09] hover:border-sky-500/40 cursor-pointer"
+                        : "border-sky-500/15 bg-sky-500/[0.03] opacity-90 cursor-not-allowed"
+                    }`}
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex items-start gap-3 min-w-0">
+                        <div
+                          className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
+                            canTakeLessonTest
+                              ? "bg-sky-500/15 text-sky-600 dark:text-sky-400"
+                              : "bg-accent text-text-muted"
+                          }`}
+                        >
+                          {canTakeLessonTest ? <FaUnlock /> : <FaLock />}
+                        </div>
+                        <div className="min-w-0">
+                          <h6 className="text-sm font-bold text-text truncate">
+                            {test.name ||
+                              `${t("courses.lessonEndTest", "Lesson End Test")} ${idx + 1}`}
+                          </h6>
+                          {test.description && (
+                            <p className="mt-0.5 text-xs text-text-muted line-clamp-1">
+                              {stripHtml(test.description)}
+                            </p>
+                          )}
+                          <div className="flex flex-wrap items-center gap-1.5 mt-1.5 text-[11px] font-semibold text-text-muted">
+                            <span className="px-2 py-0.5 rounded-md bg-sky-500/10 text-sky-700 dark:text-sky-300 font-bold">
+                              # {t("homework.filters.quizzes", "Quizzes")}
+                            </span>
+                            {questionsCount !== null && (
+                              <span>
+                                {questionsCount}{" "}
+                                {t("homework.questionsCountLabel", "Questions")}
+                              </span>
+                            )}
+                            {totalScore !== null && (
+                              <span>
+                                • {totalScore} {t("essay.pts", "pts")}
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+
+                      <span
+                        className={`px-2.5 py-1 rounded-full text-[11px] font-bold shrink-0 ${
+                          canTakeLessonTest
+                            ? "bg-sky-500/15 text-sky-700 dark:text-sky-300 group-hover:bg-sky-600 group-hover:text-white transition-colors"
+                            : "bg-accent text-text-muted"
+                        }`}
+                      >
+                        {canTakeLessonTest
+                          ? t("courses.available", "Available")
+                          : t("courses.locked", "Locked")}
+                      </span>
+                    </div>
+
+                    {/* Lesson Progress Bar */}
+                    <div className="pt-1">
+                      <div className="flex items-center justify-between mb-1">
+                        <span className="text-[11px] text-text-muted font-medium">
+                          {t("courses.lessonProgress", "Lesson Progress")}
+                        </span>
+                        <span className="text-[11px] font-bold text-text">
+                          {Math.round(progressPercentage)}%
+                        </span>
+                      </div>
+                      <div className="w-full h-2 rounded-full bg-accent/70 overflow-hidden">
+                        <div
+                          className={`h-2 transition-all duration-500 rounded-full ${
+                            canTakeLessonTest ? "bg-sky-500" : "bg-sky-500/50"
+                          }`}
+                          style={{
+                            width: `${Math.min(progressPercentage, 100)}%`,
+                          }}
+                        />
+                      </div>
+                      {!canTakeLessonTest && (
+                        <p className="flex items-center gap-1 mt-1.5 text-[11px] text-red-500 font-medium">
+                          <FaLock className="text-[10px]" />
+                          {t(
+                            "courses.watchVideoToUnlockTest",
+                            "Watch 50% of the lesson to unlock"
+                          )}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+
+          {/* Periodic Quizzes Translucent Bar */}
+          {hasPeriodicQuizzes && (
+            <div className="px-4 py-3 rounded-2xl bg-sky-500/[0.05] border border-sky-500/20 text-xs text-text-secondary flex items-center gap-2.5">
+              <div className="w-7 h-7 rounded-lg bg-sky-500/15 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0">
+                <FaClock />
+              </div>
+              <span>
+                <strong className="text-text">
+                  {t("courses.periodicQuizzes", "Periodic Quizzes")}:
+                </strong>{" "}
+                {t(
+                  "courses.quizzesWillAppear",
+                  "Quizzes will appear automatically during the video"
+                )}
+              </span>
+            </div>
+          )}
+        </section>
+      )}
+
+      {/* ── 2. Recreational Quizzes Section (Translucent Violet) ───────────── */}
       {showRec && (
         <section>
           <SectionHeading
@@ -413,166 +574,6 @@ export default function LessonHomeworkSection({
                   </div>
                 );
               })}
-            </div>
-          )}
-        </section>
-      )}
-
-      {/* ── 2. Lesson Quizzes Section (Translucent Sky Blue + Progress Bar) ── */}
-      {showTests && (
-        <section className="space-y-3">
-          <SectionHeading
-            title={t("courses.lessonEndTests", "Lesson End Assessment")}
-            count={lessonEndTests.length || null}
-            badgeClass="bg-sky-500/15 text-sky-700 dark:text-sky-300"
-          />
-
-          {lessonEndTests.length > 0 && (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-              {lessonEndTests.map((test, idx) => {
-                const questionsCount =
-                  test.number_student_questions > 0
-                    ? test.number_student_questions
-                    : test.questions_count ??
-                      test.total_questions ??
-                      (Array.isArray(test.quizzes) ? test.quizzes.length : null);
-                const totalScore =
-                  test.total_score ??
-                  test.score ??
-                  test.max_score ??
-                  (Array.isArray(test.quizzes) &&
-                  test.quizzes.length > 0 &&
-                  !(test.number_student_questions > 0)
-                    ? test.quizzes.reduce(
-                        (sum, q) => sum + Number(q.question_score || 1),
-                        0
-                      )
-                    : null);
-
-                return (
-                  <div
-                    key={`test-${test.id || idx}`}
-                    onClick={() => {
-                      if (canTakeLessonTest) {
-                        navigate(`${basePath}/test/lesson/${test.id}`, {
-                          state: {
-                            course,
-                            test,
-                            lessonId: currentLesson.id,
-                          },
-                        });
-                      }
-                    }}
-                    className={`group p-4 rounded-2xl border transition-all flex flex-col justify-between gap-3 ${
-                      canTakeLessonTest
-                        ? "border-sky-500/20 bg-sky-500/[0.05] hover:bg-sky-500/[0.09] hover:border-sky-500/40 cursor-pointer"
-                        : "border-sky-500/15 bg-sky-500/[0.03] opacity-90 cursor-not-allowed"
-                    }`}
-                  >
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="flex items-start gap-3 min-w-0">
-                        <div
-                          className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
-                            canTakeLessonTest
-                              ? "bg-sky-500/15 text-sky-600 dark:text-sky-400"
-                              : "bg-accent text-text-muted"
-                          }`}
-                        >
-                          {canTakeLessonTest ? <FaUnlock /> : <FaLock />}
-                        </div>
-                        <div className="min-w-0">
-                          <h6 className="text-sm font-bold text-text truncate">
-                            {test.name ||
-                              `${t("courses.lessonEndTest", "Lesson End Test")} ${idx + 1}`}
-                          </h6>
-                          {test.description && (
-                            <p className="mt-0.5 text-xs text-text-muted line-clamp-1">
-                              {test.description.replace(/<[^>]*>/g, "")}
-                            </p>
-                          )}
-                          <div className="flex flex-wrap items-center gap-1.5 mt-1.5 text-[11px] font-semibold text-text-muted">
-                            <span className="px-2 py-0.5 rounded-md bg-sky-500/10 text-sky-700 dark:text-sky-300 font-bold">
-                              # {t("homework.filters.quizzes", "Quizzes")}
-                            </span>
-                            {questionsCount !== null && (
-                              <span>
-                                {questionsCount}{" "}
-                                {t("homework.questionsCountLabel", "Questions")}
-                              </span>
-                            )}
-                            {totalScore !== null && (
-                              <span>
-                                • {totalScore} {t("essay.pts", "pts")}
-                              </span>
-                            )}
-                          </div>
-                        </div>
-                      </div>
-
-                      <span
-                        className={`px-2.5 py-1 rounded-full text-[11px] font-bold shrink-0 ${
-                          canTakeLessonTest
-                            ? "bg-sky-500/15 text-sky-700 dark:text-sky-300 group-hover:bg-sky-600 group-hover:text-white transition-colors"
-                            : "bg-accent text-text-muted"
-                        }`}
-                      >
-                        {canTakeLessonTest
-                          ? t("courses.available", "Available")
-                          : t("courses.locked", "Locked")}
-                      </span>
-                    </div>
-
-                    {/* Lesson Progress Bar */}
-                    <div className="pt-1">
-                      <div className="flex items-center justify-between mb-1">
-                        <span className="text-[11px] text-text-muted font-medium">
-                          {t("courses.lessonProgress", "Lesson Progress")}
-                        </span>
-                        <span className="text-[11px] font-bold text-text">
-                          {Math.round(progressPercentage)}%
-                        </span>
-                      </div>
-                      <div className="w-full h-2 rounded-full bg-accent/70 overflow-hidden">
-                        <div
-                          className={`h-2 transition-all duration-500 rounded-full ${
-                            canTakeLessonTest ? "bg-sky-500" : "bg-sky-500/50"
-                          }`}
-                          style={{
-                            width: `${Math.min(progressPercentage, 100)}%`,
-                          }}
-                        />
-                      </div>
-                      {!canTakeLessonTest && (
-                        <p className="flex items-center gap-1 mt-1.5 text-[11px] text-red-500 font-medium">
-                          <FaLock className="text-[10px]" />
-                          {t(
-                            "courses.watchVideoToUnlockTest",
-                            "Watch 50% of the lesson to unlock"
-                          )}
-                        </p>
-                      )}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-
-          {/* Periodic Quizzes Translucent Bar */}
-          {hasPeriodicQuizzes && (
-            <div className="px-4 py-3 rounded-2xl bg-sky-500/[0.05] border border-sky-500/20 text-xs text-text-secondary flex items-center gap-2.5">
-              <div className="w-7 h-7 rounded-lg bg-sky-500/15 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0">
-                <FaClock />
-              </div>
-              <span>
-                <strong className="text-text">
-                  {t("courses.periodicQuizzes", "Periodic Quizzes")}:
-                </strong>{" "}
-                {t(
-                  "courses.quizzesWillAppear",
-                  "Quizzes will appear automatically during the video"
-                )}
-              </span>
             </div>
           )}
         </section>

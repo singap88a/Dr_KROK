@@ -53,8 +53,6 @@ export default function MaintenancePage({ maintenanceData, onRefresh }) {
   const handleLanguageChange = async (code) => {
     setLangDropdownOpen(false);
     i18n.changeLanguage(code);
-    localStorage.setItem("language", code);
-    localStorage.setItem("DR_KROK_i18nextLng", code);
     if (typeof onRefresh === "function") {
       setIsRefreshing(true);
       try {

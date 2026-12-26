@@ -13,6 +13,8 @@ import { useUser } from "../../context/UserContext";
 import { toast } from "react-toastify";
 import LoadingSpinner from "../Common/LoadingSpinner";
 import RatingStars from "../Common/RatingStars";
+import CoursePrice from "../Courses/Pricing/CoursePrice";
+import { getInstallmentFields } from "../../utils/coursePricing";
 
 export default function CoursesPreview({ courses }) {
   const { t } = useTranslation();
@@ -107,6 +109,7 @@ export default function CoursesPreview({ courses }) {
         c.image && typeof c.image === "string" && c.image.length > 0
           ? c.image
           : "/logo.png",
+      ...getInstallmentFields(c),
     }));
   }, [courses, apiCourses, t]);
 
@@ -145,9 +148,6 @@ export default function CoursesPreview({ courses }) {
         >
           {list.map((course) => {
             const hasDiscount = Number(course.discount) > 0;
-            const finalPrice = hasDiscount
-              ? (course.price - (course.price * course.discount / 100)).toFixed(2)
-              : course.price.toFixed(2);
             const discountPercent = hasDiscount
               ? Math.round(course.discount)
               : 0;
@@ -218,12 +218,7 @@ export default function CoursesPreview({ courses }) {
                             <RatingStars value={course.rating} size={12} />
                             <span>{course.rating.toFixed(1)}</span>
                           </div>
-                          <div className="flex items-center">
-                            <span className="text-xl font-bold text-primary">₴{finalPrice}</span>
-                            {hasDiscount && (
-                              <span className="ml-2 text-sm text-gray-400 line-through">₴{course.price.toFixed(2)}</span>
-                            )}
-                          </div>
+                          <CoursePrice course={course} alignEnd />
                         </div>
                       </div>
             

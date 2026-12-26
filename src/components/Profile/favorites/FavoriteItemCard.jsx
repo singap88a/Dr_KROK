@@ -2,6 +2,7 @@ import React from "react";
 import { FiEye, FiHeart } from "react-icons/fi";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
+import CoursePrice from "../../Courses/Pricing/CoursePrice";
 
 export default function FavoriteItemCard({ item, handleRemoveFavorite, removingId }) {
   const { t } = useTranslation();
@@ -16,13 +17,6 @@ export default function FavoriteItemCard({ item, handleRemoveFavorite, removingI
       c.image ||
       c.main_image ||
       (images.length > 0 ? images[0].original_url || images[0].url : "/logo.png");
-
-    const price = c.price ? Number(c.price) : 0;
-    const discount = c.discount ? Number(c.discount) : 0;
-    const hasDiscount = discount > 0 && price > 0;
-    const finalPrice = hasDiscount
-      ? (price - (price * discount) / 100).toFixed(2)
-      : price.toFixed(2);
 
     return (
       <div className="relative overflow-hidden transition-all duration-300 border group rounded-2xl bg-surface border-border hover:shadow-xl hover:-translate-y-1">
@@ -71,12 +65,7 @@ export default function FavoriteItemCard({ item, handleRemoveFavorite, removingI
 
           {/* Price */}
           <div className="mb-4">
-            <span className="text-xl font-semibold text-primary">₴{finalPrice}</span>
-            {hasDiscount && (
-              <span className="ml-2 text-sm text-gray-400 line-through">
-                ₴{price.toFixed(2)}
-              </span>
-            )}
+            <CoursePrice course={c} />
           </div>
 
           {/* Action Buttons */}

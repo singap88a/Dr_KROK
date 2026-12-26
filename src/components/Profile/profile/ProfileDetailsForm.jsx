@@ -44,10 +44,6 @@ export default function ProfileDetailsForm({
   uniDropdownRef,
   uniSearch,
   setUniSearch,
-  uniPage,
-  uniTotalPages,
-  uniLoading,
-  fetchUniversities,
   // College Years
   collegeYears,
 }) {
@@ -426,21 +422,6 @@ export default function ProfileDetailsForm({
                           </li>
                         ))}
                     </ul>
-
-                    {uniPage < uniTotalPages && !uniSearch && (
-                      <div className="p-2 border-t border-border">
-                        <button
-                          type="button"
-                          onClick={() => fetchUniversities(uniPage + 1, true)}
-                          disabled={uniLoading}
-                          className="w-full py-1.5 text-xs text-center text-primary hover:underline disabled:opacity-50"
-                        >
-                          {uniLoading
-                            ? t("common.loading", "Loading...")
-                            : t("profile.load_more_universities", "Load more universities")}
-                        </button>
-                      </div>
-                    )}
                   </div>
                 )}
                 <FieldError id={errorId("university_id")} message={errors.university_id} />

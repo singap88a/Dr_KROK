@@ -144,11 +144,13 @@
     "saving": "Saving...",
     "cancel": "Cancel",
     "completion": {
-      "title": "Complete Your Profile",
-      "subtitle": "Please complete your required profile information",
-      "description": "Your profile is missing some essential required information (such as phone number, university, or college year). Please complete it to access all platform features.",
+      "title": "Profile Incomplete",
+      "subtitle": "Essential information is missing from your profile.",
+      "description": "To provide you with the best experience and ensure your account is fully verified, please take a moment to complete your profile details.",
       "submit": "Complete Profile Now",
-      "required": "* Required fields must be completed"
+      "required": "Required for platform access",
+      "warning": "Please update your information to continue.",
+      "success": "Profile has been successfully updated!"
     },
     "info": "Profile Information",
     "full_name": "Full Name",
@@ -234,7 +236,8 @@
       "specialization_id_invalid": "The selected specialization is not valid. Please choose it again.",
       "facebook_invalid": "Invalid Facebook link. Use a link like https://facebook.com/username or just your username.",
       "instagram_invalid": "Invalid Instagram link. Use a link like https://instagram.com/username or just your username.",
-      "telegram_invalid": "Invalid Telegram link. Use a link like https://t.me/username or just your username (5–32 letters, digits or _).",
+      "telegram_required": "Telegram number is required.",
+      "telegram_invalid": "Invalid Telegram contact. Enter your number with country code (e.g. +380501234567), your username, or a link like https://t.me/username.",
       "whatsapp_invalid": "Invalid WhatsApp number. Enter your number with country code (9–15 digits), e.g. +380501234567, or a wa.me link."
     },
     "password": {
@@ -318,14 +321,22 @@
       "orders": "Orders",
       "rating": "Rating"
     },
-    "completion": {
-      "title": "Profile Incomplete",
-      "subtitle": "Essential information is missing from your profile.",
-      "description": "To provide you with the best experience and ensure your account is fully verified, please take a moment to complete your profile details.",
-      "submit": "Complete Profile Now",
-      "required": "Required for platform access",
-      "warning": "Please update your information to continue.",
-      "success": "Profile has been successfully updated!"
+    "welcome": {
+      "start": "Let's Start",
+      "messages": {
+        "2": {
+          "title": "Welcome to your new journey toward excellence! 🚀",
+          "description": "Your first step starts here. We are proud to have you in our learning community and excited to help you build your skills step by step. Explore your learning paths and enjoy learning with us!"
+        },
+        "3": {
+          "title": "Welcome aboard! Ready to grow your skills?",
+          "description": "We are happy to have you on our platform. We designed the learning environment to be practical, interactive, and aligned with your professional goals.\n\nTo get started right away:\n\n• Complete your profile.\n• Explore the courses recommended for you.\n• Start your first lesson today!"
+        },
+        "4": {
+          "title": "Welcome to our learning family! 👋",
+          "description": "Learning is not just lessons and tests, but a journey and an experience we share together. We are here to support you and answer your questions at any time. Take part, ask, and connect with your classmates and instructors, and let's reach your goals hand in hand."
+        }
+      }
     },
     "onboarding": {
       "setupBadge": "New Student Account Setup",
@@ -336,6 +347,10 @@
       "stepPhoneTitle": "Your Phone or WhatsApp Number",
       "stepPhoneSubtitle": "Required to verify your account and receive course updates and order details.",
       "phoneHint": "Include your country code, e.g., +380 or +20",
+      "noResults": "No results found",
+      "stepTelegramTitle": "Your Telegram Number",
+      "stepTelegramSubtitle": "Required so we can reach you and add you to your course groups.",
+      "telegramHint": "Enter the number with your country code, or your Telegram username. We turn it into a link automatically.",
       "stepBirthTitle": "Date of Birth",
       "stepBirthSubtitle": "Select your birth date to configure and verify student details.",
       "stepGenderTitle": "Gender",
@@ -358,7 +373,7 @@
       "successBannerTitle": "Your Account is Active!",
       "successBannerDesc": "All your profile details have been saved and verified. If you need to update any information in the future, you can edit and save it from this page at any time.",
       "incompleteBannerTitle": "Mandatory Notice: Please complete and save your profile details",
-      "incompleteBannerDesc": "Please fill in the required fields (Phone Number, University, and Academic Year) and click 'Save Changes' to activate your account and purchase courses without limitations."
+      "incompleteBannerDesc": "Please fill in the required fields (Phone Number, Telegram, University, and Academic Year) and click 'Save Changes' to activate your account and purchase courses without limitations."
     },
     "notifications": {
       "title": "My Notifications",
@@ -724,6 +739,7 @@
     "cancel": "Cancel",
     "continue": "Continue",
     "back": "Back",
+    "required": "Required",
     "next": "Next",
     "optional": "Optional",
     "male": "Male",
@@ -832,7 +848,14 @@
     "removedFromFavorites": "Removed from favorites",
     "failedToRemove": "Failed to remove from favorites",
     "failedToLoad": "Failed to load favorites",
-    "filterCenterCourses": "Center Courses"
+    "filterCenterCourses": "Center Courses",
+    "removedSuccess": "Removed from favorites",
+    "removeFailed": "Could not remove from favorites",
+    "emptyTitle": "No favorites yet",
+    "emptyDescription": "Add courses and products to your favorites to see them here.",
+    "browseCourses": "Browse courses",
+    "savedItemsCount_one": "{{count}} saved item",
+    "savedItemsCount_other": "{{count}} saved items"
   },
   "instructors": {
     "title": "Our Instructors",
@@ -1270,7 +1293,11 @@
     },
     "centerCourse": "Center Course",
     "congratulationsPopup": "Congratulations!",
-    "pointsRewardMessage": "You have successfully passed the test with a score of <1>{{percentage}}%</1> and <2>{{points}}</2> points have been added to your balance as a reward."
+    "pointsRewardMessage": "You have successfully passed the test with a score of <1>{{percentage}}%</1> and <2>{{points}}</2> points have been added to your balance as a reward.",
+    "ukraineTime": "Ukraine time",
+    "no_access_review": "You must be enrolled in this course to leave a review",
+    "subscription_failed": "Payment could not be started",
+    "unknownCourse": "Unknown course"
   },
   "orders": {
     "title": "My Orders",
@@ -1458,7 +1485,7 @@
   "installments": {
     "selectPlan": "Choose Payment Plan",
     "payCash": "Full Payment (Cash)",
-    "payInstallment": "Installment Plan",
+    "payInstallment": "Pay ${{amount}} Installment",
     "payOnce": "One-time payment",
     "payToday": "Amount to pay today (1st installment)",
     "payFirstInstallment": "Pay 1st Installment",
@@ -1488,7 +1515,6 @@
     "totalPrice": "Total price",
     "installmentErrorMin": "Minimum installment amount is ₴{{min}}",
     "installmentErrorMax": "Installment amount cannot exceed the total price",
-    "payInstallment": "Pay ${{amount}} Installment",
     "installmentModal": {
       "title": "Pay in Installments",
       "subtitle": "Enter the amount you'd like to pay now. Minimum is {{minPct}}% of the total price.",
@@ -1507,7 +1533,11 @@
     "noInstallment": {
       "title": "Installments Unavailable",
       "message": "This item does not support installment payments at the moment."
-    }
+    },
+    "payments": "Payments",
+    "payOnceAndSave": "Pay in full and save ₴{{amount}}",
+    "orPayOnce": "Or pay in full at once",
+    "payOnceHint": "One payment, no monthly installments"
   },
   "video_courses": {
     "coupon": {
@@ -1696,7 +1726,10 @@
     "points_used": "Points Used",
     "points_discount": "Points Discount",
     "no_points": "You don't have enough points to redeem",
-    "orders_points_badge": "Points Applied"
+    "orders_points_badge": "Points Applied",
+    "code_applied_success": "Referral code applied",
+    "code_apply_failed": "Could not apply the referral code",
+    "balance_available": "You have {{balance}} points worth ₴{{value}}."
   },
   "maintenance": {
     "badge": "System Upgrade in Progress",
@@ -1835,5 +1868,81 @@
       "retryBtn": "Retry (New Shuffle)",
       "reviewTitle": "Detailed Answer Review"
     }
+  },
+  "liveQuiz": {
+    "pageTitle": "Live quiz",
+    "notFound": {
+      "title": "Quiz not found",
+      "text": "Check the link and ask your instructor for the correct one."
+    },
+    "forbidden": {
+      "title": "You are not in this group",
+      "text": "This quiz is only for students enrolled in the group. If you are enrolled, make sure you signed in with the right account."
+    },
+    "closed": {
+      "title": "The quiz is not accepting answers right now",
+      "text": "Your instructor has closed the answers. Wait here until they are opened."
+    },
+    "inactive": {
+      "title": "The quiz is unavailable right now",
+      "text": "Your instructor has not started the quiz yet or has stopped it."
+    },
+    "empty": {
+      "title": "The quiz has no questions yet",
+      "text": "Your instructor is still preparing it. Try again shortly."
+    },
+    "error": {
+      "title": "The quiz could not be loaded",
+      "text": "Check your internet connection and try again."
+    },
+    "autoRefresh": "This page updates by itself",
+    "tryAgain": "Try again",
+    "backHome": "Back to home",
+    "lesson": "Lesson",
+    "group": "Group",
+    "totalScore": "Total score",
+    "question": "Question",
+    "questionList": "Questions",
+    "points": "Points: {{score}}",
+    "state": {
+      "empty": "not answered",
+      "partial": "partly answered",
+      "complete": "answered"
+    },
+    "previous": "Previous",
+    "next": "Next",
+    "submit": "Submit quiz",
+    "submitting": "Submitting...",
+    "confirmTitle": "Submit your answers?",
+    "confirmText": "You can submit only once. You will not be able to change your answers afterwards.",
+    "unfinished": "Questions not fully answered: {{number}}",
+    "keepSolving": "Keep solving",
+    "submitNow": "Submit",
+    "answersKept": "Your answers are saved. You can continue when it opens again.",
+    "timeUp": "Time is up. Your answers are being submitted.",
+    "questionTimeUp": "Time for this question is up",
+    "submitFailed": "Your answers were not sent. Check your connection; they are still saved here.",
+    "submitRejected": "Your answers were not accepted. Please try submitting again.",
+    "matchingHint": "Drag a term to its description, or tap the term and then tap the place for it.",
+    "categorizationHint": "Drag each card to its category, or tap the card and then tap the category.",
+    "placeHere": "Place here",
+    "returnItem": "Return: {{text}}",
+    "allTermsUsed": "All terms are placed",
+    "allItemsSorted": "All cards are sorted",
+    "zoomImage": "Enlarge image",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "close": "Close",
+    "submitted": "You have submitted this quiz",
+    "score": "Your score",
+    "submittedAt": "Submitted",
+    "ukraineTime": "Ukraine time",
+    "review": "Answer review",
+    "yourAnswer": "Your answer",
+    "correctAnswer": "Correct answer",
+    "notAnswered": "Not answered",
+    "missing": "Should also be here",
+    "correct": "Correct",
+    "wrong": "Wrong"
   }
 }

@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import {
   FaUser,
   FaPhone,
+  FaTelegramPlane,
   FaCalendarAlt,
   FaVenusMars,
   FaGraduationCap,
@@ -18,6 +19,7 @@ import OnboardingProgressBar from "../../components/Profile/onboarding/Onboardin
 import OnboardingSuccessScreen from "../../components/Profile/onboarding/OnboardingSuccessScreen";
 import OnboardingExitConfirm from "../../components/Profile/onboarding/OnboardingExitConfirm";
 import OnboardingStepFields from "../../components/Profile/onboarding/OnboardingStepFields";
+import { formatTelegramUrl, validateField } from "../../components/Profile/profile/profileValidation";
 
 export default function StudentOnboardingModal({
   isOpen,
@@ -27,7 +29,7 @@ export default function StudentOnboardingModal({
 }) {
   const { t, i18n } = useTranslation();
   const isRtl = i18n.language === "ar" || i18n.dir?.() === "rtl";
-  const { request } = useApi();
+  const { request, getAllPages } = useApi();
 
   const [step, setStep] = useState(0);
   const [showExitConfirm, setShowExitConfirm] = useState(false);
@@ -38,6 +40,7 @@ export default function StudentOnboardingModal({
   const [formData, setFormData] = useState({
     name: user?.name || "",
     phone: user?.phone || "",
+    telegram: user?.telegram || "",
     birth: user?.birth ? String(user.birth).split("T")[0] : "",
     gender: user?.gender || "",
     university_id: user?.university?.id || user?.university_id || "",
@@ -49,10 +52,6 @@ export default function StudentOnboardingModal({
   const [universities, setUniversities] = useState([]);
   const [collegeYears, setCollegeYears] = useState([]);
   const [specializations, setSpecializations] = useState([]);
-  const [uniSearch, setUniSearch] = useState("");
-  const [specSearch, setSpecSearch] = useState("");
-  const [uniDropdownOpen, setUniDropdownOpen] = useState(false);
-  const [specDropdownOpen, setSpecDropdownOpen] = useState(false);
   const [, setLoadingOptions] = useState(true);
 
   // Validation errors
@@ -65,6 +64,7 @@ export default function StudentOnboardingModal({
         ...prev,
         name: prev.name || user.name || "",
         phone: prev.phone || user.phone || "",
+        telegram: prev.telegram || user.telegram || "",
         birth: prev.birth || (user.birth ? String(user.birth).split("T")[0] : ""),
         gender: prev.gender || user.gender || "",
         university_id: prev.university_id || user.university?.id || user.university_id || "",
@@ -83,21 +83,21 @@ export default function StudentOnboardingModal({
       try {
         setLoadingOptions(true);
         const [uniRes, yearsRes, specRes] = await Promise.allSettled([
-          request("universities?page=1&per_page=100", { useCache: true }),
+          getAllPages("universities"),
           request("college-years", { useCache: true }),
-          request("specializations?page=1&per_page=100", { useCache: true }),
+          getAllPages("specializations"),
         ]);
 
         if (isMounted) {
-          if (uniRes.status === "fulfilled" && uniRes.value?.data) {
-            setUniversities(Array.isArray(uniRes.value.data) ? uniRes.value.data : []);
+          if (uniRes.status === "fulfilled") {
+            setUniversities(uniRes.value);
           }
           if (yearsRes.status === "fulfilled" && yearsRes.value) {
             const rawYears = yearsRes.value?.data || yearsRes.value;
             setCollegeYears(Array.isArray(rawYears) ? rawYears : []);
           }
-          if (specRes.status === "fulfilled" && specRes.value?.data) {
-            setSpecializations(Array.isArray(specRes.value.data) ? specRes.value.data : []);
+          if (specRes.status === "fulfilled") {
+            setSpecializations(specRes.value);
           }
         }
       } catch (err) {
@@ -111,7 +111,7 @@ export default function StudentOnboardingModal({
     return () => {
       isMounted = false;
     };
-  }, [isOpen, request]);
+  }, [isOpen, request, getAllPages]);
 
   if (!isOpen) return null;
 
@@ -134,6 +134,15 @@ export default function StudentOnboardingModal({
         "Required to verify your account and receive course updates and order details."
       ),
       icon: FaPhone,
+    },
+    {
+      id: "telegram",
+      title: t("profile.onboarding.stepTelegramTitle", "Your Telegram Number"),
+      subtitle: t(
+        "profile.onboarding.stepTelegramSubtitle",
+        "Required so we can reach you and add you to your course groups."
+      ),
+      icon: FaTelegramPlane,
     },
     {
       id: "birth",
@@ -217,6 +226,14 @@ export default function StudentOnboardingModal({
       }
     }
 
+    if (curId === "telegram") {
+      const error = validateField("telegram", formData.telegram, t);
+      if (error) {
+        setStepError(error);
+        return false;
+      }
+    }
+
     if (curId === "birth") {
       const val = formData.birth;
       if (!val) {
@@ -270,6 +287,15 @@ export default function StudentOnboardingModal({
     }
   };
 
+  // Show a save error, returning to the Telegram step when that is what was rejected
+  const showSubmitError = (payload, message) => {
+    const telegramError = [payload?.errors?.telegram, payload?.data?.errors?.telegram].flat().find(Boolean);
+    if (telegramError || /telegram/i.test(message)) {
+      setStep(stepsConfig.findIndex((s) => s.id === "telegram"));
+    }
+    setStepError(telegramError || message);
+  };
+
   // Submit collected profile data
   const handleSubmit = async () => {
     setIsSubmitting(true);
@@ -279,6 +305,7 @@ export default function StudentOnboardingModal({
       const updateData = {
         name: formData.name.trim(),
         phone: formData.phone.trim(),
+        telegram: formatTelegramUrl(formData.telegram),
         birth: formData.birth,
         gender: formData.gender,
         university_id: parseInt(formData.university_id) || 0,
@@ -317,22 +344,19 @@ export default function StudentOnboardingModal({
           if (onComplete) onComplete(updatedUser);
         }, 1800);
       } else {
-        setStepError(res?.message || t("profile.toast.update_fail", "Failed to update profile. Please check your data."));
+        showSubmitError(res, res?.message || t("profile.toast.update_fail", "Failed to update profile. Please check your data."));
       }
     } catch (err) {
       console.error("Onboarding submit error:", err);
-      setStepError(err?.message || t("profile.toast.update_error", "An error occurred while saving details"));
+      showSubmitError(err?.data, err?.message || t("profile.toast.update_error", "An error occurred while saving details"));
     } finally {
       setIsSubmitting(false);
     }
   };
 
-  const selectedUni = universities.find((u) => String(u.id) === String(formData.university_id));
-  const selectedSpec = specializations.find((s) => String(s.id) === String(formData.specialization_id));
-
   return (
     <div className="fixed inset-0 z-[120] flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-fadeIn">
-      <div className="w-full max-w-lg overflow-hidden bg-surface rounded-3xl shadow-2xl border border-border/80 flex flex-col max-h-[92vh]">
+      <div className="w-full max-w-2xl overflow-hidden bg-surface rounded-3xl shadow-2xl border border-border/80 flex flex-col max-h-[92vh]">
         {/* ─── Top Progress & Status Bar ───────────────────────────────── */}
         <OnboardingProgressBar
           StepIcon={StepIcon}
@@ -343,7 +367,7 @@ export default function StudentOnboardingModal({
         />
 
         {/* ─── Main Modal Content / Step Body ─────────────────────────── */}
-        <div className="p-6 sm:p-8 overflow-y-auto flex-1 space-y-6">
+        <div className="p-5 sm:px-8 sm:py-6 overflow-y-auto flex-1 min-h-0 flex flex-col">
           {/* Success Screen */}
           {isSuccess ? (
             <OnboardingSuccessScreen t={t} />
@@ -368,17 +392,7 @@ export default function StudentOnboardingModal({
               universities={universities}
               collegeYears={collegeYears}
               specializations={specializations}
-              uniSearch={uniSearch}
-              setUniSearch={setUniSearch}
-              uniDropdownOpen={uniDropdownOpen}
-              setUniDropdownOpen={setUniDropdownOpen}
-              specSearch={specSearch}
-              setSpecSearch={setSpecSearch}
-              specDropdownOpen={specDropdownOpen}
-              setSpecDropdownOpen={setSpecDropdownOpen}
               handleNext={handleNext}
-              selectedUni={selectedUni}
-              selectedSpec={selectedSpec}
               t={t}
             />
           )}
@@ -386,7 +400,7 @@ export default function StudentOnboardingModal({
 
         {/* ─── Footer Action Buttons ───────────────────────────────────── */}
         {!isSuccess && !showExitConfirm && (
-          <div className="p-6 bg-surface border-t border-border/60 flex flex-col gap-3">
+          <div className="px-6 py-4 bg-surface border-t border-border/60 flex flex-col gap-2">
             <div className="flex items-center gap-3">
               {step > 0 && (
                 <button

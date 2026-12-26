@@ -7,6 +7,7 @@ import LoadingSpinner from '../../components/Common/LoadingSpinner';
 import Pagination from '../../components/Common/Pagination';
 import SEO from '../../components/SEO/SEO';
 import { getArticlePath, stripHtml } from '../../utils/articleUtils';
+import { formatUkraineDate } from "../../utils/ukraineTime";
 
 const DEFAULT_INSTRUCTOR_IMAGE = '/logo.png';
 
@@ -70,7 +71,7 @@ function ArticleCard({ blog, formatDate, onImageError }) {
 
 export default function TrainerArticlesPage() {
   const { getBlogs } = useApi();
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const [instructors, setInstructors] = useState([]);
   const [allExtractedBlogs, setAllExtractedBlogs] = useState([]);
   const [selectedInstructorId, setSelectedInstructorId] = useState(null);
@@ -81,7 +82,6 @@ export default function TrainerArticlesPage() {
   const [totalPages, setTotalPages] = useState(1);
   const PER_PAGE = 15;
 
-  const currentLang = (i18n?.language || 'en').split('-')[0];
 
   const load = useCallback(async (instructorId = null) => {
     setLoading(true);
@@ -164,17 +164,7 @@ export default function TrainerArticlesPage() {
     return instructors.filter(instructor => instructor.blogs && instructor.blogs.length > 0);
   }, [instructors]);
 
-  const formatDate = (dateStr) => {
-    if (!dateStr) return '';
-    const [date, time] = dateStr.split(' ');
-    const [day, month, year] = date.split('-');
-    const dateObj = new Date(`${year}-${month}-${day}T${time?.replace(' ', '') || '00:00'}`);
-    return dateObj.toLocaleDateString(currentLang === 'ua' ? 'uk-UA' : 'en-US', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric',
-    });
-  };
+  const formatDate = (dateStr) => formatUkraineDate(dateStr);
 
   const handleImageError = (e) => {
     e.target.src = DEFAULT_INSTRUCTOR_IMAGE;

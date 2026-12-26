@@ -19,6 +19,7 @@ import { createTestsAndCertificatesService } from "./api/testsAndCertificatesSer
 import { createStoreAndCommunityService } from "./api/storeAndCommunityService.jsx";
 import { createStudyTrackerService } from "./api/studyTrackerService.jsx";
 import { createChatService } from "./api/chatService.jsx";
+import { createLiveQuizService } from "./api/liveQuizService.jsx";
 
 const ApiContext = createContext(null);
 
@@ -86,6 +87,7 @@ export const ApiProvider = ({
     [request]
   );
   const chatService = useMemo(() => createChatService(request), [request]);
+  const liveQuizService = useMemo(() => createLiveQuizService(request), [request]);
 
   // Combined context value maintaining 100% backwards compatibility
   const value = useMemo(
@@ -131,6 +133,9 @@ export const ApiProvider = ({
 
       // Gemini AI Chat Service
       ...chatService,
+
+      // Live interactive quizzes
+      ...liveQuizService,
     }),
     [
       baseUrl,
@@ -147,6 +152,7 @@ export const ApiProvider = ({
       storeAndCommunityService,
       studyTrackerService,
       chatService,
+      liveQuizService,
     ]
   );
 

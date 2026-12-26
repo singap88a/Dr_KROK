@@ -10,6 +10,7 @@ import {
   FaHourglassHalf,
   FaLock,
 } from "react-icons/fa";
+import CoursePriceDetails from "../Pricing/CoursePriceDetails";
 
 export default function LiveCourseHeroInfo({
   course,
@@ -73,27 +74,7 @@ export default function LiveCourseHeroInfo({
       </div>
 
       {/* Price Section */}
-      <div className="flex items-center gap-3">
-        <span className="text-xl font-bold text-primary sm:text-2xl">
-          ₴
-          {Number(course.discount) > 0
-            ? (
-                Number(course.price) -
-                (Number(course.price) * Number(course.discount)) / 100
-              ).toFixed(2)
-            : Number(course.price || 0).toFixed(2)}
-        </span>
-        {Number(course.discount) > 0 ? (
-          <>
-            <span className="text-base line-through text-text-muted sm:text-lg">
-              ₴{Number(course.price || 0).toFixed(2)}
-            </span>
-            <span className="px-2 py-1 text-xs font-semibold text-white bg-red-600 rounded">
-              {Math.round(Number(course.discount))}%
-            </span>
-          </>
-        ) : null}
-      </div>
+      <CoursePriceDetails course={course} />
 
       {/* Details Grid */}
       <div className="grid grid-cols-1 gap-3 text-sm sm:grid-cols-2 sm:gap-4">

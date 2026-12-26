@@ -1,6 +1,7 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Pagination as SwiperPagination, Autoplay } from "swiper/modules";
+import VideoModal from "../Modals/VideoModal";
 import { FaStar, FaPlay, FaTimes } from "react-icons/fa";
 import { useTranslation } from "react-i18next";
 import { useApi } from "../../context/ApiContext";
@@ -17,7 +18,6 @@ export default function Testimonials() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [selectedVideo, setSelectedVideo] = useState(null);
-  const [showVideoModal, setShowVideoModal] = useState(false);
 
   // Pagination
   const [currentPage, setCurrentPage] = useState(1);
@@ -59,15 +59,7 @@ export default function Testimonials() {
     if (el) el.scrollIntoView({ behavior: "smooth" });
   };
 
-  const openVideoModal = (videoUrl) => {
-    setSelectedVideo(videoUrl);
-    setShowVideoModal(true);
-  };
-
-  const closeVideoModal = () => {
-    setShowVideoModal(false);
-    setSelectedVideo(null);
-  };
+  const closeVideoModal = useCallback(() => setSelectedVideo(null), []);
 
   const openTextModal = (item) => setSelectedTestimonialForText(item);
   const closeTextModal = () => setSelectedTestimonialForText(null);
@@ -152,8 +144,8 @@ export default function Testimonials() {
             }}
           >
             {testimonials.map((item) => (
-              <SwiperSlide key={item.id} className="h-auto">
-                <div className="flex flex-col h-full p-6 mb-10 transition-shadow border shadow-sm bg-surface dark:bg-background rounded-2xl border-border hover:shadow-md">
+              <SwiperSlide key={item.id} className="!h-auto pb-10">
+                <div className="flex flex-col h-full p-6 transition-shadow border shadow-sm bg-surface dark:bg-background rounded-2xl border-border hover:shadow-md">
                   {/* الصورة + البيانات */}
                   <div className="flex items-start gap-4 mb-4">
                     <div className="flex-shrink-0">
@@ -215,7 +207,7 @@ export default function Testimonials() {
                   {item.video && item.video.trim() !== "" && (
                     <div className="pt-4 mt-4 border-t border-gray-100 dark:border-gray-700">
                       <button
-                        onClick={() => openVideoModal(item.video)}
+                        onClick={() => setSelectedVideo(item.video)}
                         className="flex items-center gap-2 px-3 py-2 text-sm text-white transition-colors rounded-lg bg-primary hover:bg-primary/90"
                         title={t("testimonials.watch_video")}
                       >
@@ -241,31 +233,7 @@ export default function Testimonials() {
         </div>
       </div>
 
-      {/* Video Modal */}
-      {showVideoModal && selectedVideo && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-75 p-4">
-          <div className="relative w-full max-w-4xl p-2 mx-auto bg-white rounded-xl dark:bg-gray-800 shadow-2xl">
-            <button
-              onClick={closeVideoModal}
-              className="absolute z-10 p-2 text-gray-500 top-2 right-2 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white bg-white dark:bg-gray-800 rounded-full shadow-md"
-              title={t("testimonials.close_video")}
-            >
-              <FaTimes className="text-xl" />
-            </button>
-
-            <div className="relative w-full rounded-lg overflow-hidden" style={{ paddingBottom: "56.25%" }}>
-              <iframe
-                src={selectedVideo}
-                title="Testimonial Video"
-                className="absolute top-0 left-0 w-full h-full"
-                frameBorder="0"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                allowFullScreen
-              />
-            </div>
-          </div>
-        </div>
-      )}
+      <VideoModal videoUrl={selectedVideo} onClose={closeVideoModal} />
 
       {/* Text Modal */}
       {selectedTestimonialForText && (

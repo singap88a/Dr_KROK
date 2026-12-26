@@ -10,11 +10,14 @@ import he from "he";
 import { GoogleIcon, AppleIcon } from "../SocialIcons";
 import { FaEye, FaEyeSlash, FaExclamationTriangle } from "react-icons/fa";
 import { getDeviceInfo, isInAppBrowser } from "../../../utils/device";
+import { rememberLoginRedirect } from "../../../utils/loginRedirect";
 
 export default function RegisterPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const location = useLocation();
+
+  useEffect(() => rememberLoginRedirect(location.search), [location.search]);
   const { register: userRegister } = useUser();
   const { register: apiRegister, request, sendOtp } = useApi();
   const [step, setStep] = useState("send-otp"); // "send-otp" or "register"
@@ -467,7 +470,7 @@ export default function RegisterPage() {
             <div className="mt-6 text-sm text-center">
               {t('auth.register.have_account')}{" "}
               <Link
-                to="/login"
+                to={{ pathname: "/login", search: location.search }}
                 state={location.state}
                 className="font-medium text-primary hover:underline"
               >

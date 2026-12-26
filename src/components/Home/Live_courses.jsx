@@ -13,6 +13,9 @@ import { useTranslation } from "react-i18next";
 import { useUser } from "../../context/UserContext";
 import { toast } from "react-toastify";
 import LoadingSpinner from "../Common/LoadingSpinner";
+import { formatUkraineDate, serverTimeMs } from "../../utils/ukraineTime";
+import CoursePrice from "../Courses/Pricing/CoursePrice";
+import { getInstallmentFields } from "../../utils/coursePricing";
 
 export default function Live_courses({ courses }) {
   const { t } = useTranslation();
@@ -92,27 +95,14 @@ export default function Live_courses({ courses }) {
     }
   };
 
-  const formatDate = (dateString) => {
-    const date = new Date(dateString);
-    return date.toLocaleDateString('en-US', {
-      month: 'short',
-      day: 'numeric'
-    });
-  };
+  const formatDate = (dateString) => formatUkraineDate(dateString, { month: "short", day: "numeric" });
 
-  const formatTime = (dateString) => {
-    const date = new Date(dateString);
-    return date.toLocaleTimeString('en-US', {
-      hour: '2-digit',
-      minute: '2-digit',
-      hour12: true
-    });
-  };
+  const formatTime = (dateString) =>
+    formatUkraineDate(dateString, { hour: "2-digit", minute: "2-digit" });
 
   const getTimeStatus = (dateString) => {
-    const now = new Date();
-    const courseDate = new Date(dateString);
-    const diffTime = courseDate.getTime() - now.getTime();
+    const courseMs = serverTimeMs(dateString);
+    const diffTime = courseMs - Date.now();
     const diffHours = Math.ceil(diffTime / (1000 * 60 * 60));
 
     if (diffHours < 0) return { status: 'ended', text: 'ENDED', color: 'bg-gray-500' };
@@ -140,6 +130,7 @@ export default function Live_courses({ courses }) {
         c.image && typeof c.image === "string" && c.image.length > 0
           ? c.image
           : "/logo.png",
+      ...getInstallmentFields(c),
     }));
   }, [courses, apiCourses]);
 
@@ -180,16 +171,8 @@ export default function Live_courses({ courses }) {
           style={{ paddingBottom: "50px" }}
         >
           {list.map((course) => {
-            const hasDiscount = Number(course.discount) > 0;
-            const finalPrice = hasDiscount
-              ? (course.price - course.discount).toFixed(2)
-              : course.price.toFixed(2);
-            // const discountPercent = hasDiscount
-            //   ? Math.round((course.discount / course.price) * 100)
-            //   : 0;
-            
             const timeStatus = getTimeStatus(course.started_at);
-            const isUpcoming = new Date(course.started_at) > new Date();
+            const isUpcoming = serverTimeMs(course.started_at) > Date.now();
 
             return (
               <SwiperSlide key={course.id} className="!h-auto">
@@ -298,17 +281,8 @@ export default function Live_courses({ courses }) {
       
                       
                       {/* Price & CTA Section */}
-                      <div className="flex items-center justify-between pt-4 border-t border-gray-200 dark:border-gray-600">
-                        <div className="flex items-center gap-2">
-                          <span className="text-xl font-bold text-primary">
-                            ₴{finalPrice}
-                          </span>
-                          {hasDiscount && (
-                            <span className="text-sm text-gray-400 line-through">
-                              ₴{course.price.toFixed(2)}
-                            </span>
-                          )}
-                        </div>
+                      <div className="flex items-center justify-between gap-3 pt-4 border-t border-gray-200 dark:border-gray-600">
+                        <CoursePrice course={course} />
                         
                         <Link
                           to={`/live-courses/${course.id}`}

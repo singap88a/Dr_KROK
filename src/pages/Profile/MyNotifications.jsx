@@ -7,6 +7,7 @@ import LoadingSpinner from "../../components/Common/LoadingSpinner";
 // Modular Subcomponents
 import PlatformNotificationCard from "../../components/Profile/notifications/PlatformNotificationCard";
 import OrderMessageNotificationCard from "../../components/Profile/notifications/OrderMessageNotificationCard";
+import { DATE_TIME, formatUkraineDate, serverTimeMs } from "../../utils/ukraineTime";
 
 export default function MyNotifications() {
   const { t } = useTranslation();
@@ -101,9 +102,7 @@ export default function MyNotifications() {
     }
   };
 
-  const formatDate = (dateString) => {
-    return new Date(dateString).toLocaleString();
-  };
+  const formatDate = (dateString) => formatUkraineDate(dateString, DATE_TIME);
 
   const unreadPlatformCount = notifications.filter((n) => !readIds.includes(n.id)).length;
   const unreadOrdersCount = orderMessages.filter((n) => !readOrderIds.includes(n.id)).length;
@@ -185,7 +184,7 @@ export default function MyNotifications() {
         notifications.length > 0 ? (
           <div className="grid grid-cols-1 gap-5">
             {[...notifications]
-              .sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
+              .sort((a, b) => serverTimeMs(b.created_at) - serverTimeMs(a.created_at))
               .map((notification) => (
                 <PlatformNotificationCard
                   key={notification.id}
@@ -215,7 +214,7 @@ export default function MyNotifications() {
       ) : orderMessages.length > 0 ? (
         <div className="grid grid-cols-1 gap-5">
           {[...orderMessages]
-            .sort((a, b) => new Date(b.sent_at) - new Date(a.sent_at))
+            .sort((a, b) => serverTimeMs(b.sent_at) - serverTimeMs(a.sent_at))
             .map((msg) => (
               <OrderMessageNotificationCard
                 key={msg.id}

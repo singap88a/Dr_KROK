@@ -8,6 +8,7 @@ import {
   FaStar, 
   FaRegStar 
 } from "react-icons/fa";
+import CoursePrice from "./Pricing/CoursePrice";
 
 const CourseHeader = ({ 
   course, 
@@ -145,28 +146,7 @@ const CourseHeader = ({
         </div>
 
         <div className="flex flex-col items-end gap-3">
-          <div className="text-right">
-            <div className="flex items-center gap-2">
-              <span className="text-2xl font-bold">
-                ₴
-                {(
-                  Number(course?.discount) > 0
-                    ? Number(course?.price) - (Number(course?.price) * Number(course?.discount) / 100)
-                    : Number(course?.price || 0)
-                ).toFixed(2)}
-              </span>
-              {Number(course?.discount) > 0 && (
-                <>
-                  <span className="text-lg line-through text-text-muted">
-                    ₴{Number(course?.price || 0).toFixed(2)}
-                  </span>
-                  <span className="px-2 py-1 text-xs font-bold text-white bg-red-500 rounded">
-                    {Math.round(Number(course?.discount))}%
-                  </span>
-                </>
-              )}
-            </div>
-          </div>
+          <CoursePrice course={course} priceClass="text-2xl" alignEnd />
           {!hasAccess && !isExpired && !isCompleted && (
             <button
               onClick={onPurchaseClick}

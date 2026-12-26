@@ -1,30 +1,21 @@
-// LiveCourseLessons/timeUtils.js
-import dayjs from "dayjs";
-import utc from "dayjs/plugin/utc";
-import timezone from "dayjs/plugin/timezone";
+import { dateLocale, formatUkraineDate, serverTimeMs } from "../../../utils/ukraineTime";
 
-dayjs.extend(utc);
-dayjs.extend(timezone);
+const TIME = { hour: "2-digit", minute: "2-digit" };
+const DAY = { weekday: "long", month: "short", day: "2-digit", year: "numeric" };
+const JOIN_WINDOW_MS = 5 * 60 * 1000;
 
+// Session times are Ukraine time; students abroad also see their own local time
 export const formatSessionTimeRaw = (dateString) => {
-  if (!dateString) return null;
-  try {
-    let sessionTime;
-    if (!dateString.includes("+") && !dateString.includes("Z")) {
-      sessionTime = dayjs.utc(dateString.replace(" ", "T"));
-    } else {
-      sessionTime = dayjs(dateString);
-    }
-    return {
-      localFull: sessionTime.local().format("dddd • MMM DD, YYYY • hh:mm A"),
-      localTime: sessionTime.local().format("hh:mm A"),
-      localDate: sessionTime.local().format("dddd • MMM DD, YYYY"),
-      ukraineTime: sessionTime.utcOffset(3).format("hh:mm A"),
-      moment: sessionTime
-    };
-  } catch {
-    return null;
-  }
+  const ms = serverTimeMs(dateString);
+  if (Number.isNaN(ms)) return null;
+  const local = (options) => new Intl.DateTimeFormat(dateLocale(), options).format(ms);
+  return {
+    localFull: `${local(DAY)} • ${local(TIME)}`,
+    localTime: local(TIME),
+    localDate: local(DAY),
+    ukraineTime: formatUkraineDate(dateString, TIME),
+    ukraineDate: formatUkraineDate(dateString, DAY),
+  };
 };
 
 export const formatSessionTime = (dateString, t) => {
@@ -45,49 +36,17 @@ export const formatSessionTime = (dateString, t) => {
 };
 
 export const isLinkActive = (startTime, serverTimeOffset, currentTimeMs) => {
-  if (!startTime) return false;
-  try {
-    let startGlobal = startTime;
-    if (!startTime.includes("+") && !startTime.includes("Z")) {
-      startGlobal = startTime.replace(" ", "T") + "Z";
-    }
-
-    const start = dayjs(startGlobal).valueOf();
-    if (isNaN(start)) return false;
-    
-    const fiveMinutes = 5 * 60 * 1000;
-    const ukraineTimeNow = currentTimeMs + serverTimeOffset;
-    
-    return ukraineTimeNow >= (start - fiveMinutes);
-  } catch (e) {
-    console.error("Error calculating link active time:", e);
-    return false;
-  }
+  const start = serverTimeMs(startTime);
+  // Corrects a wrong clock on the student's device
+  return !Number.isNaN(start) && currentTimeMs + serverTimeOffset >= start - JOIN_WINDOW_MS;
 };
 
 export const getTimeUntilStart = (startTime, serverTimeOffset, currentTimeMs) => {
-  if (!startTime) return null;
-  try {
-    let startGlobal = startTime;
-    if (!startTime.includes("+") && !startTime.includes("Z")) {
-      startGlobal = startTime.replace(" ", "T") + "Z";
-    }
-    const start = dayjs(startGlobal).valueOf();
-    const now = currentTimeMs + serverTimeOffset;
-    const diff = start - now;
-    
-    if (diff <= 0) return null;
-    
-    const minutes = Math.floor(diff / 60000);
-    const hours = Math.floor(minutes / 60);
-    
-    if (hours > 24) return null;
-    
-    if (hours > 0) {
-      return `${hours}h ${minutes % 60}m`;
-    }
-    return `${minutes}m`;
-  } catch {
-    return null;
-  }
+  const diff = serverTimeMs(startTime) - (currentTimeMs + serverTimeOffset);
+  if (Number.isNaN(diff) || diff <= 0) return null;
+
+  const minutes = Math.floor(diff / 60000);
+  const hours = Math.floor(minutes / 60);
+  if (hours > 24) return null;
+  return hours > 0 ? `${hours}h ${minutes % 60}m` : `${minutes}m`;
 };

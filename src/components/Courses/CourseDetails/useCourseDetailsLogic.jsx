@@ -9,6 +9,7 @@ import {
   fetchOutline,
   getCachedOutline,
 } from "./courseOutlineCache";
+import { DATE_TIME, formatUkraineDate, serverTimeMs } from "../../../utils/ukraineTime";
 
 const NO_ACCESS = { userHasAccess: false, isExpired: false, isCompleted: false };
 // Derived access per outline key, so a cached course renders with the right
@@ -209,70 +210,15 @@ export function useCourseDetailsLogic({ id, isLive = false }) {
     return (level && levelMap[level]) || level || "";
   };
 
-  const parseDate = (dateString) => {
-    if (!dateString || typeof dateString !== "string") return null;
-    try {
-      const [datePart, timePart, ampm] = dateString.split(" ");
-      if (!datePart) return new Date(dateString);
-      const [day, month, year] = datePart.split("-");
-      if (!year || !month || !day) return new Date(dateString);
-      let hour = 0;
-      let minute = 0;
-      if (timePart) {
-        const parts = timePart.split(":");
-        hour = parseInt(parts[0], 10) || 0;
-        minute = parseInt(parts[1], 10) || 0;
-      }
-      if (ampm === "PM" && hour !== 12) hour += 12;
-      if (ampm === "AM" && hour === 12) hour = 0;
-      return new Date(year, month - 1, day, hour, minute);
-    } catch {
-      return null;
-    }
-  };
-
-  const formatDate = (dateString) => {
-    if (!dateString) return "";
-    try {
-      const parts = String(dateString).split(" ");
-      if (parts.length >= 2) {
-        const datePart = parts[0];
-        const timePart = parts[1];
-        const ampm = parts[2];
-        const [day, month, year] = datePart.split("-");
-        const [hours, minutes] = timePart.split(":");
-        let hour24 = parseInt(hours, 10) || 0;
-        if (ampm === "PM" && hour24 !== 12) hour24 += 12;
-        if (ampm === "AM" && hour24 === 12) hour24 = 0;
-        const date = new Date(year, month - 1, day, hour24, parseInt(minutes, 10) || 0);
-        return `${date.toLocaleDateString("en-US", {
-          year: "numeric",
-          month: "short",
-          day: "numeric",
-          hour: "2-digit",
-          minute: "2-digit",
-        })} (Ukraine Time)`;
-      }
-      const date = new Date(dateString);
-      if (isNaN(date.getTime())) return String(dateString);
-      return `${date.toLocaleDateString("en-US", {
-        year: "numeric",
-        month: "short",
-        day: "numeric",
-        hour: "2-digit",
-        minute: "2-digit",
-      })} (Ukraine Time)`;
-    } catch {
-      return String(dateString);
-    }
-  };
+  const formatDate = (dateString) =>
+    dateString
+      ? `${formatUkraineDate(dateString, DATE_TIME)} (${t("courses.ukraineTime", "Ukraine time")})`
+      : "";
 
   const getTimeStatus = (dateString) => {
     if (!dateString) return null;
-    const now = new Date();
-    const courseDate = new Date(dateString);
-    if (isNaN(courseDate.getTime())) return null;
-    const diffTime = courseDate.getTime() - now.getTime();
+    const diffTime = serverTimeMs(dateString) - Date.now();
+    if (Number.isNaN(diffTime)) return null;
     const diffHours = Math.ceil(diffTime / (1000 * 60 * 60));
 
     if (diffHours < 0) return null;
@@ -287,7 +233,7 @@ export function useCourseDetailsLogic({ id, isLive = false }) {
 
   const isUpcoming = useMemo(() => {
     if (!course?.started_at) return false;
-    return new Date(course.started_at) > new Date();
+    return serverTimeMs(course.started_at) > Date.now();
   }, [course]);
 
   return {
@@ -315,7 +261,6 @@ export function useCourseDetailsLogic({ id, isLive = false }) {
     handlePlay,
     handleVideoEnd,
     getLevelTranslation,
-    parseDate,
     formatDate,
     getTimeStatus,
     timeStatus,

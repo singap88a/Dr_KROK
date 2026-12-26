@@ -46,6 +46,7 @@ import LogoutConfirmModal from "../../components/Modals/LogoutConfirmModal";
 import { useApi } from "../../context/ApiContext";
 import LoadingSpinner from "../../components/Common/LoadingSpinner";
 import StudentOnboardingModal from "./StudentOnboardingModal";
+import WelcomeMessagesModal from "../../components/Modals/WelcomeMessagesModal";
 import ProfileSidebar from "../../components/Profile/ProfileSidebar";
 
 export default function Profile() {
@@ -71,6 +72,7 @@ export default function Profile() {
   const [logoutModalOpen, setLogoutModalOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [showCompletionModal, setShowCompletionModal] = useState(false);
+  const [showWelcomeMessages, setShowWelcomeMessages] = useState(false);
   const [forceEdit, setForceEdit] = useState(false);
   const [onboardingSuccessNotice, setOnboardingSuccessNotice] = useState(false);
   const [onboardingIncompleteNotice, setOnboardingIncompleteNotice] = useState(false);
@@ -361,6 +363,10 @@ export default function Profile() {
             onboardingSuccessNotice={onboardingSuccessNotice}
             onboardingIncompleteNotice={onboardingIncompleteNotice}
             onProfileUpdate={(updated) => {
+              // First time the account is completed from this page instead of the wizard
+              if (isProfileIncomplete(user) && !isProfileIncomplete(updated)) {
+                setShowWelcomeMessages(true);
+              }
               const merged = {
                 ...updated,
                 stats: user?.stats || { courses: 0, orders: 0, rating: 0 },
@@ -466,6 +472,7 @@ export default function Profile() {
           setUser(merged);
           updateUser((prev) => ({ ...(prev || {}), ...merged }));
           setShowCompletionModal(false);
+          setShowWelcomeMessages(true);
           setOnboardingSuccessNotice(true);
           setOnboardingIncompleteNotice(false);
           setActiveTab("profile");
@@ -477,6 +484,11 @@ export default function Profile() {
           setOnboardingSuccessNotice(false);
           setActiveTab("profile");
         }}
+      />
+
+      <WelcomeMessagesModal
+        isOpen={showWelcomeMessages}
+        onClose={() => setShowWelcomeMessages(false)}
       />
     </div>
   );

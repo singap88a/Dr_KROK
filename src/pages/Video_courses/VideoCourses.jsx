@@ -1,6 +1,7 @@
 import React from "react";
 import { FiHeart, FiStar } from "react-icons/fi";
 import RatingStars from "../../components/Common/RatingStars";
+import CoursePrice from "../../components/Courses/Pricing/CoursePrice";
 
 export default function VideoCourses({ courses, favoriteIds, onToggleFavorite, goToDetails, t, isLoggedIn, navigate }) {
   return (
@@ -66,24 +67,8 @@ export default function VideoCourses({ courses, favoriteIds, onToggleFavorite, g
                   <RatingStars value={course.rating} size={14} />
                   <span className="text-xs text-gray-500">({course.rating.toFixed(1)})</span>
                 </div>
-                <div className="flex items-center">
-                  <span className="text-xl font-bold text-primary">₴{(course.price - (course.price * course.discount / 100)).toFixed(2)}</span>
-                  {course.discount > 0 && (
-                    <span className="ml-2 text-sm text-gray-400 line-through">₴{course.price.toFixed(2)}</span>
-                  )}
-                </div>
+                <CoursePrice course={course} alignEnd />
               </div>
-              {course.is_installment_enabled && course.installment_monthly_amount && (
-                <div className="flex items-center justify-between px-2.5 py-1 text-[11px] font-semibold text-emerald-700 bg-emerald-50 dark:bg-emerald-950/40 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60 rounded-lg">
-                  <span className="flex items-center gap-1">
-                    <span>💳</span>
-                    <span>{t("installments.installmentAvailable", "Installment:")} ₴{Number(course.installment_monthly_amount).toFixed(0)}/{t("installments.month", "mo")}</span>
-                  </span>
-                  {course.installment_months && (
-                    <span className="text-[10px] text-text-muted">({course.installment_months} {t("installments.months", "months")})</span>
-                  )}
-                </div>
-              )}
             </div>
           </div>
           <div className="px-6 pb-4">

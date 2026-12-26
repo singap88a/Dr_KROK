@@ -17,14 +17,7 @@ export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [langMenuOpen, setLangMenuOpen] = useState(false);
 
-  const [language, setLanguage] = useState(() => {
-    const saved =
-      localStorage.getItem("DR_KROK_i18nextLng") ||
-      localStorage.getItem("i18nextLng") ||
-      localStorage.getItem("language");
-    const code = saved ? saved.toLowerCase().split("-")[0] : "en";
-    return code === "ua" ? "ua" : "en";
-  });
+  const language = i18n.language;
 
   const [logoUrl, setLogoUrl] = useState("/logo.png");
   const [settingsLoading, setSettingsLoading] = useState(true);
@@ -59,13 +52,6 @@ export default function Navbar() {
       if (timeout) clearTimeout(timeout);
     };
   }, [reminderStep, isHoveringReminder, cartItems?.length, cartOpen]);
-
-  useEffect(() => {
-    i18n.changeLanguage(language);
-    localStorage.setItem("language", language);
-    localStorage.setItem("DR_KROK_i18nextLng", language);
-    localStorage.setItem("i18nextLng", language);
-  }, [language, i18n]);
 
   useEffect(() => {
     document.documentElement.setAttribute("dir", "ltr");
@@ -249,7 +235,7 @@ export default function Navbar() {
                   <button
                     key={lang.code}
                     onClick={() => {
-                      setLanguage(lang.code);
+                      i18n.changeLanguage(lang.code);
                       setLangMenuOpen(false);
                     }}
                     className="flex items-center w-full px-4 py-2 text-sm transition hover:bg-surface"

@@ -13,9 +13,7 @@ export function usePlatformMaintenance(buildUrl) {
         const currentLng = (
           langOverride ||
           i18n?.language ||
-          localStorage.getItem("DR_KROK_i18nextLng") ||
-          localStorage.getItem("language") ||
-          "en"
+          "ua"
         ).split("-")[0];
         const backendLng = currentLng === "ua" ? "uk" : currentLng;
 
