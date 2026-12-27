@@ -128,9 +128,14 @@ export default function Hero() {
 
                 {/* CTA Buttons */}
                 <div className="flex flex-wrap gap-4">
-                  <Link to="/courses" className="px-6 py-3 font-medium text-white transition rounded-full bg-primary hover:brightness-110">
+                  <a
+                    href="https://info-drkrok.com/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="px-6 py-3 font-medium text-white transition rounded-full bg-primary hover:brightness-110"
+                  >
                     {t('hero.cta.goToCourses')}
-                  </Link>
+                  </a>
                   <Link to="/test" className="px-6 py-3 font-medium transition border rounded-full text-text border-border hover:bg-accent">
                     {t('hero.cta.startTest')}
                   </Link>
